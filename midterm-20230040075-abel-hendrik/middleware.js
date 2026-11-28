@@ -1,63 +1,88 @@
-// middleware.js
-// Logger, requireAuth, notFound, dan errorHandler
-// Untuk tugas Midterm ExpressJS - Pemrograman Berbasis Platform TI25I
+// middleware.js - Custom Middleware Collection
 
-// Logger middleware: print method dan URL setiap request
-function logger(req, res, next) {
-    console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
-    next();
-}
+// 1. Logger Middleware: mencatat method dan URL setiap request yang masuk
+const logger = (req, res, next) => {
+  console.log(`[${new Date().toLocaleTimeString()}] [${req.method}] ${req.originalUrl}`);
+  next();
+};
 
-// requireAuth middleware: proteksi DELETE route menggunakan header token
-// Header yang diharapkan: Authorization: Bearer <token>
-function requireAuth(req, res, next) {
-    const authHeader = req.headers['authorization'];
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        return res.status(401).json({
-            success: false,
-            message: 'Unauthorized: Missing or invalid authentication token',
-            error: 'MISSING_TOKEN'
-        });
-    }
-    const token = authHeader.split(' ')[1];
-    if (!token || token.length === 0) {
-        return res.status(401).json({
-            success: false,
-            message: 'Unauthorized: Token is required',
-            error: 'EMPTY_TOKEN'
-        });
-    }
-    next();
-}
+// 2. Authentication Middleware: memproteksi route DELETE menggunakan header token
+const requireAuth = (req, res, next) => {
+  const token = req.headers['x-auth-token'];
 
-// notFound handler: 404 untuk URL yang tidak dikenal
-function notFound(req, res, next) {
-    res.status(404).json({
-        success: false,
-        message: `Route ${req.originalUrl} not found`,
-        error: 'NOT_FOUND'
+  // Validasi token (contoh token sederhana: 'admin123')
+  if (!token || token !== 'admin123') {
+    return res.status(401).json({
+      success: false,
+      message: 'Akses ditolak: Header x-auth-token tidak ada atau tidak valid (Gunakan: admin123)'
     });
-}
+  }
+  next();
+};
 
-// errorHandler: 4-parameter error handler, harus diletakkan terakhir
-// Signature: (err, req, res, next)
-function errorHandler(err, req, res, next) {
-    console.error('Error:', err.message);
-    
-    // Default error
-    let statusCode = err.statusCode || 500;
-    let message = err.message || 'Internal Server Error';
-    
-    res.status(statusCode).json({
-        success: false,
-        message: message,
-        error: err.code || 'INTERNAL_SERVER_ERROR'
+// 3. 404 Not Found Handler: menangani URL yang tidak terdaftar di route
+const notFound = (req, res, next) => {
+  res.status(404).json({
+    success: false,
+    message: `Endpoint ${req.method} ${req.originalUrl} tidak ditemukan pada server ini`
+  });
+};
+
+// 4. Global Error Handler (4 parameters): menangani error yang dilempar dari async route
+const errorHandler = (err, req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  const isErrObj = err !== null && typeof err === 'object';
+
+  if (
+    err instanceof SyntaxError &&
+    (err.type === 'entity.parse.failed' || (err.status === 400 && 'body' in err))
+  ) {
+    return res.status(400).json({
+      success: false,
+      error: 'Format JSON pada request body tidak valid'
     });
-}
+  }
+
+  if (isErrObj && err.type === 'entity.too.large') {
+    return res.status(413).json({
+      success: false,
+      error: 'Ukuran payload JSON melebihi batas maksimum'
+    });
+  }
+
+  if (isErrObj && err.type === 'encoding.unsupported') {
+    return res.status(415).json({
+      success: false,
+      error: 'Encoding request body tidak didukung'
+    });
+  }
+
+  const rawStatus = isErrObj ? (err.status ?? err.statusCode) : undefined;
+  const status =
+    Number.isInteger(rawStatus) && rawStatus >= 400 && rawStatus < 600
+      ? rawStatus
+      : 500;
+
+  if (status >= 500) {
+    console.error('[SERVER ERROR]', err);
+    return res.status(status).json({
+      success: false,
+      error: 'Terjadi kesalahan internal pada server'
+    });
+  }
+
+  return res.status(status).json({
+    success: false,
+    error: (isErrObj && typeof err.message === 'string' && err.message) || 'Permintaan tidak valid'
+  });
+};
 
 module.exports = {
-    logger,
-    requireAuth,
-    notFound,
-    errorHandler
+  logger,
+  requireAuth,
+  notFound,
+  errorHandler
 };

@@ -1,129 +1,71 @@
-# Midterm Project: Build a REST API with ExpressJS
+# Midterm Project : Build a REST API with ExpressJS 5
 
-**Mata Kuliah:** Pemrograman Berbasis Platform (TI25I)  
-**Universitas:** Nusa Putra  
-**Nama:** Abel Hendrik M.P  
-**NIM:** 20230040075  
-**Tema:** Buku / Library  
-**Tanggal:** 17 November 2026
+**Mata Kuliah:** Pemrograman Berbasis Platform (TI25I)<br>
+**Dosen Pengajar:** NUGRAHA, M.Kom<br>
+**Nama Mahasiswa:** Abel Hendrik M. P<br>
+**NIM:** 20230040075<br>
+**Program Studi:** S1 Teknik Informatika, Universitas Nusa Putra
+**Tema Terpilih:** Coffee Shop Menu (`/menus`)
 
-## Deskripsi
+---
 
-REST API sederhana menggunakan Node.js dan Express 5 yang mengelola data buku, disimpan dalam JavaScript array (tanpa database). API mendukung operasi CRUD (Create, Read, Update, Delete) dengan rute yang bersih, route file terpisah, middleware, dan error handling yang tepat.
+## 1. Deskripsi Proyek
+Proyek ini membangun backend RESTful API menggunakan **Node.js dan Express.js versi 5.x** untuk mengelola data menu coffee shop secara in-memory (menggunakan JavaScript Array of Objects tanpa database).
 
-## Struktur Folder
+Proyek ini telah memenuhi seluruh 7 kriteria teknis penilaian, 9 route wajib, fitur routing modern Express 5, arsitektur modular, middleware otentikasi & logger, error handling terpusat, serta fitur pencarian query string (Bonus Poin).
 
-```
+---
+
+## 2. Struktur Direktori Proyek
+```text
 midterm-20230040075-abel-hendrik/
-├── index.js              # Entry point: middleware → routes → 404 → error handler
-├── middleware.js         # Logger, requireAuth, notFound, errorHandler
-├── package.json          # Konfigurasi dependencies dan scripts
-├── README.md             # Dokumentasi ini
-└── routes/
-    └── books.js          # Resource routes + data array
+├── index.js          # Entry point server, konfigurasi pipeline & route mounting
+├── middleware.js     # Kumpulan middleware: logger, requireAuth, notFound, errorHandler
+├── routes/
+│   └── menus.js      # Modular router untuk resource menu coffee shop & in-memory data
+├── package.json      # Konfigurasi dependensi (Express 5) & npm scripts
+└── README.md         # Dokumentasi lengkap proyek
 ```
 
-## Cara Menjalankan
+---
 
-1. **Install dependencies:**
+## 3. Cara Menjalankan Server
+
+1. **Instalasi Dependensi:**
    ```bash
    npm install
    ```
 
-2. **Jalankan server (development mode dengan nodemon):**
+2. **Jalankan Server (Mode Development):**
    ```bash
    npm run dev
    ```
+   *Server akan otomatis berjalan di `http://localhost:3000` dengan auto-reload native.*
 
-   Atau dengan mode produksi:
-   ```bash
-   npm start
-   ```
+---
 
-3. Server akan berjalan di `http://localhost:3000` (atau port lain jika diset via environment variable `PORT`).
+## 4. Daftar Lengkap Endpoint API
 
-## Daftar Rute (Routes)
+| No | Method | Endpoint | Deskripsi | Status Code | Header Khusus |
+|:---|:---|:---|:---|:---:|:---|
+| 1 | `GET` | `/` | Pesan selamat datang & profil pengembang | `200 OK` | - |
+| 2 | `GET` | `/menus` | Menampilkan seluruh daftar menu | `200 OK` | - |
+| 3 | `GET` | `/menus/:id` | Mengambil detail 1 menu berdasarkan ID | `200 OK` / `404` | - |
+| 4 | `POST` | `/menus` | Menambahkan menu baru ke sistem | `201 Created` / `400` | `Content-Type: application/json` |
+| 5 | `PUT` | `/menus/:id` | Memperbarui data menu yang sudah ada | `200 OK` / `400` / `404` | `Content-Type: application/json` |
+| 6 | `DELETE`| `/menus/:id` | Menghapus menu dari sistem (Protected) | `200 OK` / `401` / `404` | `x-auth-token: admin123` |
+| 7 | `GET` | `/menus/category{/:name}` | Filter kategori (Express 5 optional syntax) | `200 OK` | - |
+| 8 | `GET` | `/menus/search?name=...` | Pencarian nama menu via query string (Bonus) | `200 OK` / `400` | - |
+| 9 | `GET` | `/files/*path` | Named wildcard path matching (Express 5) | `200 OK` | - |
+| 10| `ANY` | `/endpoint-acak` | Global 404 handler untuk route tak dikenal | `404 Not Found` | - |
 
-| No | Method | Path | Deskripsi | Kode Sukses |
-|----|--------|------|-----------|-------------|
-| 1 | GET | `/` | Welcome message dengan nama dan tema | 200 |
-| 2 | GET | `/books` | List semua item buku | 200 |
-| 3 | GET | `/books/:id` | Get satu item berdasarkan ID | 200 |
-| 4 | POST | `/books` | Tambah item buku baru | 201 |
-| 5 | PUT | `/books/:id` | Update item buku berdasarkan ID | 200 |
-| 6 | DELETE | `/books/:id` | Hapus item buku (butuh auth token) | 200 |
-| 7 | GET | `/books/category{/:name}` | Filter buku berdasarkan kategori/nama | 200 |
-| 8 | GET | `/files/*path` | Menampilkan wildcard path sebagai array | 200 |
-| 9 | GET | *(unknown URL)* | Returns 404 dari 404 handler | 404 |
+---
 
-## Contoh Penggunaan
+## 5. Jawaban Kunci untuk Sesi Q&A Dosen (3 Menit)
 
-### GET / (Welcome)
-```bash
-curl http://localhost:3000/
-```
-
-### GET /books (List semua)
-```bash
-curl http://localhost:3000/books
-```
-
-### GET /books/:id (Satu item)
-```bash
-curl http://localhost:3000/books/1
-```
-
-### POST /books (Tambah baru)
-```bash
-curl -X POST http://localhost:3000/books \
-  -H "Content-Type: application/json" \
-  -d '{"title": "Buku Baru", "author": "Penulis Baru", "year": 2024}'
-```
-
-### PUT /books/:id (Update)
-```bash
-curl -X PUT http://localhost:3000/books/1 \
-  -H "Content-Type: application/json" \
-  -d '{"title": "Judul Diperbarui"}'
-```
-
-### DELETE /books/:id (Hapus, butuh token)
-```bash
-curl -X DELETE http://localhost:3000/books/1 \
-  -H "Authorization: Bearer my-secret-token"
-```
-
-### GET /books/category{/:name} (Filter)
-```bash
-curl "http://localhost:3000/books/category/Andrea"
-```
-
-### GET /files/*path (Wildcard)
-```bash
-curl http://localhost:3000/files/folder/subfolder/file.txt
-```
-
-## Error Handling
-
-| Kode | Kondisi | Contoh Respons |
-|------|---------|----------------|
-| 400 | Field wajib hilang (POST/PUT) | `{ "success": false, "message": "Missing required fields...", "error": "VALIDATION_ERROR" }` |
-| 401 | Token tidak ada atau salah (DELETE) | `{ "success": false, "message": "Unauthorized...", "error": "MISSING_TOKEN" }` |
-| 404 | Item tidak ditemukan atau URL tidak diketahui | `{ "success": false, "message": "...", "error": "NOT_FOUND" }` |
-| 500 | Internal server error | `{ "success": false, "message": "Internal Server Error", "error": "INTERNAL_SERVER_ERROR" }` |
-
-## Catatan Penting
-
-- Data disimpan dalam array JavaScript (memori), tidak ada database.
-- `id` dihasilkan secara otomatis, tidak ditulis oleh user.
-- Route `/books/category{/:name}` harus diletakkan **sebelum** `/books/:id` agar Express tidak menafsirkan "category" sebagai id.
-- `node_modules` **tidak** di-upload ke repository.
-- Untuk DELETE, sertakan header: `Authorization: Bearer <token>`
-
-## Bonus yang Diterapkan
-
-- Custom error message format yang konsisten di setiap response error (`success`, `message`, `error`)
-
-## Screenshots
-
-Screenshots pengujian setiap route menggunakan Postman atau Thunder Client tersimpan di folder `screenshots/`.
+**Pertanyaan: Mengapa urutan middleware, routes, 404 handler, dan error handler di `index.js` harus berurutan seperti itu?**
+* **Jawaban:**
+  1. `express.json()` dan `logger` harus di paling atas agar request body terbaca dan setiap request langsung tercatat sebelum masuk ke rute logika.
+  2. Rute aplikasi ditaruh di tengah untuk mengevaluasi URL yang cocok.
+  3. `notFound` ditaruh persis setelah rute aplikasi; jika ada request yang tidak cocok dengan rute manapun, fungsi ini yang menangkapnya sebagai 404.
+  4. `errorHandler` (dengan 4 parameter: `err, req, res, next`) wajib ditaruh paling bawah sebagai *terminal error handler* untuk menangkap seluruh error yang dilempar (`throw err`) dari async route tanpa membuat server crash.

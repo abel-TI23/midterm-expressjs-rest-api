@@ -1,18 +1,21 @@
 {
-  "name": "midterm-expressjs-rest-api",
+  "name": "midterm-20230040075-abel-hendrik",
   "version": "1.0.0",
-  "description": "Midterm Project: Build a REST API with ExpressJS - Pemrograman Berbasis Platform TI25I",
+  "description": "Midterm Project ExpressJS 5 REST API - Coffee Shop Menu",
   "main": "index.js",
   "scripts": {
-    "dev": "nodemon index.js",
-    "start": "node index.js"
+    "start": "node index.js",
+    "dev": "node --watch index.js"
   },
+  "keywords": [
+    "express5",
+    "rest-api",
+    "coffee-shop",
+    "nusa-putra"
+  ],
+  "author": "Abel Hendrik M. P (20230040075)",
+  "license": "ISC",
   "dependencies": {
     "express": "^5.0.0"
-  },
-  "devDependencies": {
-    "nodemon": "^3.0.0"
-  },
-  "author": "Abel Hendrik M.P",
-  "license": "MIT"
+  }
 }
