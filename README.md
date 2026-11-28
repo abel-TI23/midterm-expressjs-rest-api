@@ -19,7 +19,8 @@ API Node.js dan Express 5 ini menyediakan CRUD menu menggunakan array in-memory.
 - [Panduan implementasi dan Q&A](docs/midterm-study-guide.md).
 - [Panduan versi PDF](docs/midterm-study-guide-abel-hendrik-20230040075.pdf).
 - [Laporan 15 skenario rekaman aktual](demo/api-test-results.json).
-- [Petunjuk perekaman dan batasan demo](demo/README.md).
+- [Panduan demo langsung manual](docs/midterm-study-guide.md#6-demo-langsung-manual).
+- [Keterangan rekaman dan batasannya](demo/README.md).
 
 Presentasi online: https://abel-ti23.github.io/midterm-expressjs-rest-api/
 
@@ -38,7 +39,6 @@ midterm-20230040075-abel-hendrik/
 |-- README.md                           # Halaman utama dokumentasi
 |-- package.json
 |-- package-lock.json                   # Dependency lock untuk npm ci
-|-- requirements-demo.txt               # Python opsional untuk recorder/QA
 |-- index.js                            # Entry point API
 |-- middleware.js                       # Logger, auth demo, 404, error handler
 |-- index.html                          # Halaman masuk presentasi GitHub Pages
@@ -52,18 +52,14 @@ midterm-20230040075-abel-hendrik/
 |   `-- midterm-study-guide-abel-hendrik-20230040075.pdf
 |-- demo/
 |   |-- README.md
-|   |-- api-walkthrough.html             # UI request fetch ke server nyata
-|   |-- record-api-demo.py               # Recorder browser yang dapat dijalankan ulang
 |   |-- coffee-shop-api-demo.mp4
 |   |-- coffee-shop-api-demo-poster.jpg
 |   `-- api-test-results.json
-|-- scripts/
-|   `-- check-repository.py              # Pemeriksaan struktur dan kesiapan Git
 `-- tests/
     `-- api.test.js                     # Uji HTTP nyata dengan node:test
 ```
 
-`.git/`, `node_modules/`, `.delivery/`, `demo/qa/`, dan cache recorder bersifat lokal. Folder tersebut bukan bagian berkas penyerahan yang dilacak Git.
+`.git/`, `node_modules/`, `.delivery/`, `demo/qa/`, dan cache bersifat lokal. Recorder, HTML khusus perekaman, dependency Python, dan pemeriksa Git juga dikecualikan melalui `.gitignore` dan tidak lagi dilacak pada versi submission ini. Berkas tersebut tidak diperlukan untuk menjalankan atau mendemokan API. Pengujian HTTP di `tests/` tetap disertakan.
 
 ## 3. Instalasi dan menjalankan API
 
@@ -136,11 +132,11 @@ Untuk POST/PUT gunakan `Content-Type: application/json`.
 }
 ```
 
-DELETE membutuhkan header `x-auth-token` sesuai konfigurasi demonstrasi di `middleware.js`. Nilainya tidak ditulis di dokumentasi/laporan. Ini autentikasi statis untuk tugas, bukan JWT, session, atau keamanan produksi. Recorder dan pengujian membaca nilai tersebut saat runtime tanpa mencetaknya.
+DELETE membutuhkan header `x-auth-token` sesuai konfigurasi demonstrasi di `middleware.js`. Nilainya tidak ditulis di dokumentasi/laporan. Ini autentikasi statis untuk tugas, bukan JWT, session, atau keamanan produksi. Pengujian membaca nilai tersebut saat runtime tanpa mencetaknya.
 
 Wildcard `/files/*path` mengembalikan metadata segmen JSON, bukan berkas dari disk. `/search` dan `/category{/:name}` didaftarkan sebelum `/:id`. Urutan middleware adalah parser JSON, logger, routes, notFound, lalu errorHandler empat parameter.
 
-## 6. Menjalankan slide dan merekam ulang demo
+## 6. Presentasi, demo langsung, dan akses pihak lain
 
 Buka `coffee-shop-api-presentation.html` di browser, atau sajikan repositori melalui server statis lokal:
 
@@ -150,7 +146,22 @@ python3 -m http.server 8877 --bind 127.0.0.1
 
 Buka `http://127.0.0.1:8877/`. Server statis ini hanya untuk slide/video, bukan API. Video menggunakan path relatif dalam folder `demo/`; jangan memindahkan HTML hasil ekspor tanpa folder tersebut.
 
-Instruksi lengkap recorder ada di [demo/README.md](demo/README.md). Perekaman memerlukan Python Playwright, Chrome, ffmpeg, dan ffprobe; prasyarat ini tidak diperlukan untuk menjalankan API dengan npm.
+Presentasi dan MP4 tidak menyediakan formulir CRUD. `index.html` adalah pintu masuk slide di Pages, sedangkan `index.js` adalah server Express. `npm start` tidak menyajikan HTML presentasi; `GET /` pada API membalas JSON.
+
+Untuk demo langsung, biarkan `npm start` aktif pada terminal pertama. Pada terminal kedua, jalankan:
+
+```bash
+curl -i http://localhost:3000/menus
+curl -i -X POST http://localhost:3000/menus \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Demo Dosen","category":"Coffee","price":28000,"stock":10}'
+```
+
+Request POST benar-benar menambah objek ke memori server. Buka kembali `/menus` untuk melihat perubahan. Gunakan ID dari respons untuk PUT dan DELETE. Ikuti [panduan demo manual dan penjelasan alurnya](docs/midterm-study-guide.md#6-demo-langsung-manual) untuk header, payload, status yang diharapkan, dan langkah Postman.
+
+Pihak lain dapat clone repositori dan menjalankan API pada komputer mereka sendiri. Alamat `localhost` menunjuk ke komputer yang mengaksesnya, bukan otomatis ke laptop pembuat. Untuk satu API yang dapat dipakai bersama melalui internet, backend harus di-host pada server Node.js yang dapat dijangkau publik. Backend publik dan UI CRUD belum dibuat atau dideploy dalam proyek ini. Jangan memakai token statis demo sebagai keamanan produksi.
+
+Frontend browser yang berbeda origin memerlukan konfigurasi origin/CORS yang sesuai pada backend; kode saat ini belum memasang konfigurasi tersebut. Postman/curl dapat dipakai tanpa menambahkan frontend. Jangan menganggap membuka HTML di Pages akan menyalakan server Express.
 
 ## 7. Commit dan push yang aman
 
@@ -164,7 +175,6 @@ git remote -v
 git fetch origin
 npm ci
 npm run check
-python3 scripts/check-repository.py
 git diff --check
 ```
 
@@ -174,7 +184,9 @@ Stage hanya berkas yang sengaja diubah, lalu periksa `git diff --cached --stat`,
 git commit -m "docs: clarify midterm documentation"
 git push origin main
 git fetch origin
-python3 scripts/check-repository.py --require-clean --require-synced
+git status --short --branch
+git rev-parse HEAD
+git rev-parse origin/main
 ```
 
 Gunakan pesan commit sesuai perubahan nyata. Jika tidak ada staged change, tidak perlu membuat commit kosong. Jika push ditolak karena remote lebih baru, fetch dan tinjau perubahan terlebih dahulu; jangan menggunakan force push, menghapus `.git`, membuat ulang histori, atau menjalankan `reset --hard` sebagai perbaikan otomatis.

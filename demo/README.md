@@ -1,39 +1,25 @@
-# Rekaman Demo Coffee Shop REST API
+# Rekaman Pendukung Coffee Shop REST API
 
-## Berkas
+Folder ini memuat hasil rekaman pengujian, bukan aplikasi CRUD online.
 
 | Berkas | Fungsi |
 | --- | --- |
-| `api-walkthrough.html` | UI browser yang mengirim fetch ke server Express nyata |
-| `record-api-demo.py` | Menyalakan server lokal, menjalankan 15 skenario, dan merekam Chrome |
-| `coffee-shop-api-demo.mp4` | Rekaman H.264 1280x720 tanpa narasi audio |
-| `coffee-shop-api-demo-poster.jpg` | Pratinjau dari frame rekaman aktual |
-| `api-test-results.json` | Status, assertion, hash sumber, respons redacted, dan metadata rekaman |
+| `coffee-shop-api-demo.mp4` | Rekaman request HTTP aktual, H.264 1280x720 tanpa narasi |
+| `coffee-shop-api-demo-poster.jpg` | Pratinjau dari frame rekaman |
+| `api-test-results.json` | Laporan 15 skenario pada waktu rekaman; token disamarkan |
 
-## Perekaman ulang
+## Bukan pengganti demo langsung
 
-Jalankan dari root repositori, bukan dari dalam `demo/`:
+Video dapat diputar ulang, tetapi penonton tidak dapat mengubah input di dalam video.
+API aslinya tetap dapat didemokan manual dengan menjalankan `npm start` lalu mengirim request menggunakan Postman atau curl. Ikuti [panduan demo manual](../docs/midterm-study-guide.md#6-demo-langsung-manual).
 
-```bash
-python3 -m pip install -r requirements-demo.txt
-python3 demo/record-api-demo.py
-```
+GitHub Pages hanya menyajikan presentasi dan rekaman, bukan menjalankan Express.
+Data API disimpan di memori dan kembali ke lima data awal ketika proses Node diulang.
 
-Prasyarat tambahan: Node.js, `/usr/bin/google-chrome`, `ffmpeg`, dan `ffprobe`. Instalasi Python bersifat opsional untuk API; gunakan virtual environment bila sistem membatasi instalasi paket. Script menggunakan executable Chrome pada path Linux tersebut.
+## Batas submission dan asal laporan
 
-Recorder membaca token demonstrasi dari `middleware.js` hanya ke memori runtime, tidak menulis atau mencetak nilainya. Server Node menggunakan port bebas melalui `PORT`, lalu dihentikan saat recorder selesai. HTML dimuat pada origin yang sama dengan server, bukan mengandalkan CORS dari `file://` atau GitHub Pages.
+Alat recorder, HTML internal untuk perekaman, dependency Python, cache browser, dan tooling publikasi tidak disertakan dalam versi submission ini. Berkas lokalnya diabaikan Git; penggunaan API hanya memerlukan Node.js dan dependency npm.
 
-Perekaman dijalankan terhadap 15 skenario: profil API, lima menu awal, detail menu, kategori tanpa parameter, filter Coffee, search latte, POST, PUT, validasi 400, DELETE tanpa token 401, DELETE dengan token 200, pemeriksaan item terhapus 404, wildcard, endpoint tidak dikenal 404, serta lima menu akhir. Status dan isi respons harus sesuai; kegagalan assertion menghentikan recorder.
+`api-test-results.json` adalah bukti historis saat rekaman dibuat, bukan klaim bahwa server API publik sedang aktif. Entri `sourceHashes` untuk `demo/record-api-demo.py` dan `demo/api-walkthrough.html` menunjuk ke alat lokal pada saat itu; sumber recorder tidak lagi dibundel dalam submission. Laporan asli dipertahankan, bukan diubah agar seolah-olah pengujian baru dilakukan.
 
-`api-test-results.json` menjelaskan rekaman browser. Pengujian `npm test` dijalankan terpisah dan tidak diklaim sebagai bagian dari laporan rekaman tersebut.
-
-## Batasan dan penggunaan hasil
-
-- Data in-memory kembali ke seed saat server diulang.
-- Header auth statis bersifat demo-only, bukan keamanan produksi.
-- Wildcard mengembalikan segmen JSON, bukan byte berkas.
-- GitHub Pages menyajikan rekaman dan presentasi, bukan backend Express.
-- Membuka `api-walkthrough.html` langsung pada Pages atau `file://` bukan cara menjalankan API. Gunakan recorder untuk menyiapkan same-origin yang benar.
-- Video tidak tertanam di dalam HTML slide. Saat menyalin atau mengekspor `coffee-shop-api-presentation.html`, pertahankan folder `demo/` di samping HTML.
-- Rekaman adalah pengujian browser aktual tanpa narasi, bukan screenshot Postman/Thunder Client.
-- `.recordings/`, `qa/`, dan `__pycache__/` merupakan berkas lokal yang diabaikan Git.
+Saat menyalin HTML presentasi, pertahankan folder `demo/` di sampingnya agar path video dan poster tetap benar. Rekaman ini bukan screenshot Postman/Thunder Client.

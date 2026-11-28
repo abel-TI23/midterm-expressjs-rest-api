@@ -1,2 +1,0 @@
-# Optional: only for recording and presentation QA, not for the Node API.
-playwright==1.62.0

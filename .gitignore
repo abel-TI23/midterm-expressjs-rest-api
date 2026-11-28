@@ -20,6 +20,12 @@ demo/qa/
 # Local delivery tooling, backups, exported QA and reports
 .delivery/
 
+# Local-only production/recording tools (not submission requirements)
+/demo/record-api-demo.py
+/demo/api-walkthrough.html
+/requirements-demo.txt
+/scripts/check-repository.py
+
 # Editor and OS files
 .vscode/
 .idea/
