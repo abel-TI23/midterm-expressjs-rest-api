@@ -1,0 +1,460 @@
+{
+  "generatedAt": "2026-11-28T13:50:39.708382+00:00",
+  "server": {
+    "entry": "index.js",
+    "port": 50577,
+    "origin": "http://127.0.0.1:50577"
+  },
+  "authCaveat": "Header x-auth-token disamarkan [REDACTED]; autentikasi statis bersifat demo-only di middleware.js dan bukan keamanan produksi.",
+  "sourceHashes": {
+    "index.js": "207c193500215afa3bf73d514d623352c527d57ad12d84ca17923ba63eb06842",
+    "middleware.js": "bbdedce19a5a85fe33c801920b5cfa29eb49b5d6b39b18ecad92414bec06d02d",
+    "routes/menus.js": "2de630787de33b19416194588bd79affc5781ae4d6d28ed116bf7b1fb0824600",
+    "package.json": "960f2facc90fe9965ecb04b97dcf0d71586897a45c83351d69afd2fada7f80a5",
+    "demo/demo.html": "820384649bd948cfd6a6d30b5290edc7bc9df24c9b01f19d8b0aea6056f5efc3"
+  },
+  "allPassed": true,
+  "totalScenarios": 15,
+  "completed": 15,
+  "steps": [
+    {
+      "step": 1,
+      "method": "GET",
+      "path": "/",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "latencyMs": 8,
+      "passed": true,
+      "error": null,
+      "requestHeaders": {},
+      "responseRedacted": {
+        "success": true,
+        "message": "Welcome to Coffee Shop REST API",
+        "student": {
+          "name": "Abel Hendrik M. P",
+          "nim": "20230040075",
+          "class": "TI25I / Teknik Informatika"
+        },
+        "theme": "Coffee shop menu (/menus)",
+        "version": "ExpressJS 5.x",
+        "documentation": {
+          "list_menus": "GET /menus",
+          "get_menu_by_id": "GET /menus/:id",
+          "create_menu": "POST /menus",
+          "update_menu": "PUT /menus/:id",
+          "delete_menu": "DELETE /menus/:id (Butuh Header x-auth-token: [REDACTED])",
+          "filter_category": "GET /menus/category{/:name}",
+          "search_menu": "GET /menus/search?name=latte (Bonus +3)",
+          "wildcard_files": "GET /files/*path"
+        }
+      }
+    },
+    {
+      "step": 2,
+      "method": "GET",
+      "path": "/menus",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "latencyMs": 9,
+      "passed": true,
+      "error": null,
+      "requestHeaders": {},
+      "responseRedacted": {
+        "success": true,
+        "total": 5,
+        "data": [
+          {
+            "id": 1,
+            "name": "Espresso Single",
+            "category": "Coffee",
+            "price": 15000,
+            "stock": 50
+          },
+          {
+            "id": 2,
+            "name": "Americano Classic",
+            "category": "Coffee",
+            "price": 18000,
+            "stock": 45
+          },
+          {
+            "id": 3,
+            "name": "Caffe Latte Creamy",
+            "category": "Coffee",
+            "price": 22000,
+            "stock": 30
+          },
+          {
+            "id": 4,
+            "name": "Matcha Green Tea",
+            "category": "Non-Coffee",
+            "price": 24000,
+            "stock": 25
+          },
+          {
+            "id": 5,
+            "name": "Croissant Butter",
+            "category": "Pastry",
+            "price": 20000,
+            "stock": 15
+          }
+        ]
+      }
+    },
+    {
+      "step": 3,
+      "method": "GET",
+      "path": "/menus/3",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "latencyMs": 18,
+      "passed": true,
+      "error": null,
+      "requestHeaders": {},
+      "responseRedacted": {
+        "success": true,
+        "data": {
+          "id": 3,
+          "name": "Caffe Latte Creamy",
+          "category": "Coffee",
+          "price": 22000,
+          "stock": 30
+        }
+      }
+    },
+    {
+      "step": 4,
+      "method": "GET",
+      "path": "/menus/category",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "latencyMs": 18,
+      "passed": true,
+      "error": null,
+      "requestHeaders": {},
+      "responseRedacted": {
+        "success": true,
+        "message": "Menampilkan seluruh kategori (nama kategori tidak disertakan)",
+        "data": [
+          {
+            "id": 1,
+            "name": "Espresso Single",
+            "category": "Coffee",
+            "price": 15000,
+            "stock": 50
+          },
+          {
+            "id": 2,
+            "name": "Americano Classic",
+            "category": "Coffee",
+            "price": 18000,
+            "stock": 45
+          },
+          {
+            "id": 3,
+            "name": "Caffe Latte Creamy",
+            "category": "Coffee",
+            "price": 22000,
+            "stock": 30
+          },
+          {
+            "id": 4,
+            "name": "Matcha Green Tea",
+            "category": "Non-Coffee",
+            "price": 24000,
+            "stock": 25
+          },
+          {
+            "id": 5,
+            "name": "Croissant Butter",
+            "category": "Pastry",
+            "price": 20000,
+            "stock": 15
+          }
+        ]
+      }
+    },
+    {
+      "step": 5,
+      "method": "GET",
+      "path": "/menus/category/Coffee",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "latencyMs": 22,
+      "passed": true,
+      "error": null,
+      "requestHeaders": {},
+      "responseRedacted": {
+        "success": true,
+        "category": "Coffee",
+        "total": 3,
+        "data": [
+          {
+            "id": 1,
+            "name": "Espresso Single",
+            "category": "Coffee",
+            "price": 15000,
+            "stock": 50
+          },
+          {
+            "id": 2,
+            "name": "Americano Classic",
+            "category": "Coffee",
+            "price": 18000,
+            "stock": 45
+          },
+          {
+            "id": 3,
+            "name": "Caffe Latte Creamy",
+            "category": "Coffee",
+            "price": 22000,
+            "stock": 30
+          }
+        ]
+      }
+    },
+    {
+      "step": 6,
+      "method": "GET",
+      "path": "/menus/search?name=latte",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "latencyMs": 22,
+      "passed": true,
+      "error": null,
+      "requestHeaders": {},
+      "responseRedacted": {
+        "success": true,
+        "query": "latte",
+        "total": 1,
+        "data": [
+          {
+            "id": 3,
+            "name": "Caffe Latte Creamy",
+            "category": "Coffee",
+            "price": 22000,
+            "stock": 30
+          }
+        ]
+      }
+    },
+    {
+      "step": 7,
+      "method": "POST",
+      "path": "/menus",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "latencyMs": 47,
+      "passed": true,
+      "error": null,
+      "requestHeaders": {
+        "Content-Type": "application/json"
+      },
+      "responseRedacted": {
+        "success": true,
+        "message": "Menu baru berhasil ditambahkan",
+        "data": {
+          "id": 6,
+          "name": "Caramel Macchiato",
+          "category": "Coffee",
+          "price": 28000,
+          "stock": 20
+        }
+      }
+    },
+    {
+      "step": 8,
+      "method": "PUT",
+      "path": "/menus/6",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "latencyMs": 12,
+      "passed": true,
+      "error": null,
+      "requestHeaders": {
+        "Content-Type": "application/json"
+      },
+      "responseRedacted": {
+        "success": true,
+        "message": "Menu berhasil diperbarui",
+        "data": {
+          "id": 6,
+          "name": "Caramel Macchiato Reserve",
+          "category": "Signature Coffee",
+          "price": 32000,
+          "stock": 12
+        }
+      }
+    },
+    {
+      "step": 9,
+      "method": "POST",
+      "path": "/menus",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "latencyMs": 18,
+      "passed": true,
+      "error": null,
+      "requestHeaders": {
+        "Content-Type": "application/json"
+      },
+      "responseRedacted": {
+        "success": false,
+        "message": "Validasi gagal: Field name wajib berupa string tidak kosong"
+      }
+    },
+    {
+      "step": 10,
+      "method": "DELETE",
+      "path": "/menus/6",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "latencyMs": 14,
+      "passed": true,
+      "error": null,
+      "requestHeaders": {},
+      "responseRedacted": {
+        "success": false,
+        "message": "Akses ditolak: Header x-auth-token tidak ada atau tidak valid (Gunakan: [REDACTED])"
+      }
+    },
+    {
+      "step": 11,
+      "method": "DELETE",
+      "path": "/menus/6",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "latencyMs": 22,
+      "passed": true,
+      "error": null,
+      "requestHeaders": {
+        "x-auth-token": "[REDACTED]"
+      },
+      "responseRedacted": {
+        "success": true,
+        "message": "Menu berhasil dihapus dari sistem",
+        "data": {
+          "id": 6,
+          "name": "Caramel Macchiato Reserve",
+          "category": "Signature Coffee",
+          "price": 32000,
+          "stock": 12
+        }
+      }
+    },
+    {
+      "step": 12,
+      "method": "GET",
+      "path": "/menus/6",
+      "expectedStatus": 404,
+      "actualStatus": 404,
+      "latencyMs": 19,
+      "passed": true,
+      "error": null,
+      "requestHeaders": {},
+      "responseRedacted": {
+        "success": false,
+        "error": "Menu dengan ID 6 tidak ditemukan"
+      }
+    },
+    {
+      "step": 13,
+      "method": "GET",
+      "path": "/files/images/coffee/latte.jpg",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "latencyMs": 14,
+      "passed": true,
+      "error": null,
+      "requestHeaders": {},
+      "responseRedacted": {
+        "success": true,
+        "message": "Wildcard route path matching berhasil dieksekusi",
+        "rawSegments": [
+          "images",
+          "coffee",
+          "latte.jpg"
+        ],
+        "joinedPath": "images/coffee/latte.jpg"
+      }
+    },
+    {
+      "step": 14,
+      "method": "GET",
+      "path": "/unknown",
+      "expectedStatus": 404,
+      "actualStatus": 404,
+      "latencyMs": 18,
+      "passed": true,
+      "error": null,
+      "requestHeaders": {},
+      "responseRedacted": {
+        "success": false,
+        "message": "Endpoint GET /unknown tidak ditemukan pada server ini"
+      }
+    },
+    {
+      "step": 15,
+      "method": "GET",
+      "path": "/menus",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "latencyMs": 16,
+      "passed": true,
+      "error": null,
+      "requestHeaders": {},
+      "responseRedacted": {
+        "success": true,
+        "total": 5,
+        "data": [
+          {
+            "id": 1,
+            "name": "Espresso Single",
+            "category": "Coffee",
+            "price": 15000,
+            "stock": 50
+          },
+          {
+            "id": 2,
+            "name": "Americano Classic",
+            "category": "Coffee",
+            "price": 18000,
+            "stock": 45
+          },
+          {
+            "id": 3,
+            "name": "Caffe Latte Creamy",
+            "category": "Coffee",
+            "price": 22000,
+            "stock": 30
+          },
+          {
+            "id": 4,
+            "name": "Matcha Green Tea",
+            "category": "Non-Coffee",
+            "price": 24000,
+            "stock": 25
+          },
+          {
+            "id": 5,
+            "name": "Croissant Butter",
+            "category": "Pastry",
+            "price": 20000,
+            "stock": 15
+          }
+        ]
+      }
+    }
+  ],
+  "video": {
+    "path": "demo/api-demo.mp4",
+    "sizeBytes": 4885521,
+    "durationSec": 138.6,
+    "bitRate": 281992,
+    "codec": "h264",
+    "pixFmt": "yuv420p",
+    "width": 1280,
+    "height": 720,
+    "rFrameRate": "25/1"
+  }
+}

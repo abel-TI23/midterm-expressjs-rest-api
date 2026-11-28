@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coffee Shop Menu REST API — ExpressJS 5 | Abel Hendrik M. P</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   EDITORIAL COFFEE SHOP DESIGN SYSTEM
+   Ivory / Espresso / Copper
+   =========================================== */
+:root {
+  --stage-bg: #17100c;
+  --slide-bg: #faf5ed;
+  --surface: #fffdf9;
+  --surface-alt: #f2e8da;
+  --espresso: #1f140e;
+  --espresso-soft: #4a3529;
+  --muted: #6e5749;
+  --copper: #b85d2b;
+  --copper-deep: #8f4118;
+  --copper-soft: #f5e2d4;
+  --border: #dfd1c0;
+  --code-bg: #221712;
+  --code-fg: #f7efe5;
+  --ok-bg: #e8f1e6;
+  --ok-fg: #235327;
+  --warn-bg: #faece2;
+  --warn-fg: #913d16;
+
+  --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--espresso);
+  -webkit-font-smoothing: antialiased;
+}
+
+.slide {
+  background:
+    radial-gradient(circle at 92% 10%, rgba(184, 93, 43, 0.09) 0%, transparent 42%),
+    radial-gradient(circle at 6% 90%, rgba(74, 53, 41, 0.06) 0%, transparent 38%),
+    var(--slide-bg);
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.slide-inner {
+  width: 100%;
+  height: 100%;
+  padding: 64px 88px 112px 88px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.slide-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 20px;
+  margin-bottom: 28px;
+}
+
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--copper-deep);
+}
+
+.slide-tag {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  color: var(--muted);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-serif);
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--espresso);
+}
+
+h2 {
+  font-size: 54px;
+  line-height: 1.12;
+  margin-top: 8px;
+}
+
+p, li {
+  font-size: 23px;
+  line-height: 1.48;
+  color: var(--espresso-soft);
+}
+
+.slide-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+
+.slide-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  align-items: stretch;
+}
+
+.grid-2-wide {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 36px;
+  align-items: stretch;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  align-items: stretch;
+}
+
+.card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 28px 32px;
+  box-shadow: 0 10px 28px rgba(31, 20, 14, 0.04);
+}
+
+.card-accent {
+  background: var(--surface-alt);
+  border-color: #d6c2aa;
+}
+
+.card-dark {
+  background: var(--code-bg);
+  border-color: #3a2920;
+  color: var(--code-fg);
+}
+
+.card-dark h3,
+.card-dark p,
+.card-dark li {
+  color: var(--code-fg);
+}
+
+.card h3 {
+  font-size: 29px;
+  margin-bottom: 14px;
+}
+
+.pill {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  background: var(--copper-soft);
+  color: var(--copper-deep);
+}
+
+.pill-ok {
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.pill-warn {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+pre.code {
+  margin: 0;
+  padding: 22px 26px;
+  border-radius: 14px;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  font-family: var(--font-mono);
+  font-size: 19px;
+  line-height: 1.52;
+  overflow: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
+  border: 1px solid #3c2a21;
+}
+
+code.inline {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--surface-alt);
+  color: var(--copper-deep);
+  padding: 2px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+table.editorial-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 20px;
+}
+
+table.editorial-table th {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  padding: 12px 16px;
+  border-bottom: 2px solid var(--border);
+}
+
+table.editorial-table td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--espresso);
+  vertical-align: middle;
+}
+
+table.editorial-table tr:last-child td {
+  border-bottom: none;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.hero-layout {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 48px;
+  align-items: center;
+  height: 100%;
+}
+
+.hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--copper-deep);
+  margin-bottom: 22px;
+}
+
+.hero-title {
+  font-size: 86px;
+  line-height: 1.03;
+  margin-bottom: 28px;
+}
+
+.hero-subtitle {
+  font-size: 28px;
+  line-height: 1.45;
+  color: var(--espresso-soft);
+  max-width: 860px;
+}
+
+.identity-card {
+  background: var(--espresso);
+  color: var(--slide-bg);
+  border-radius: 22px;
+  padding: 40px;
+  border: 2px solid #4a3529;
+  box-shadow: 0 22px 48px rgba(31, 20, 14, 0.18);
+}
+
+.identity-card .id-label {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #d6a27e;
+  margin-bottom: 6px;
+}
+
+.identity-card .id-value {
+  font-size: 26px;
+  font-weight: 600;
+  color: #fffaf3;
+  margin-bottom: 22px;
+}
+
+.identity-card .id-value:last-child {
+  margin-bottom: 0;
+}
+
+.copper-rule {
+  width: 96px;
+  height: 5px;
+  background: var(--copper);
+  border-radius: 999px;
+  margin: 26px 0;
+}
+
+.pipeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pipeline-step {
+  display: grid;
+  grid-template-columns: 60px 1fr auto;
+  align-items: center;
+  gap: 20px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 24px;
+}
+
+.step-num {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--espresso);
+  color: var(--slide-bg);
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video-stage {
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  gap: 36px;
+  align-items: center;
+}
+
+.video-frame {
+  background: #140d0a;
+  border-radius: 20px;
+  padding: 14px;
+  border: 2px solid #3c291f;
+  box-shadow: 0 20px 44px rgba(31, 20, 14, 0.16);
+}
+
+.video-frame video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  background: #000;
+}
+
+body.is-editing [data-edit-key] {
+  outline: 2px dashed rgba(184, 93, 43, 0.55);
+  outline-offset: 4px;
+  border-radius: 6px;
+  cursor: text;
+}
+
+body.is-editing [data-edit-key]:focus {
+  outline: 2px solid var(--copper);
+  background: rgba(184, 93, 43, 0.08);
+}
+
+.deck-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(24, 15, 11, 0.92);
+  border: 1px solid rgba(223, 209, 192, 0.22);
+  color: #faf5ed;
+  font-family: var(--font-sans);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
+}
+
+.ctrl-btn {
+  appearance: none;
+  border: 1px solid rgba(223, 209, 192, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  color: #faf5ed;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+  white-space: nowrap;
+}
+
+.ctrl-btn:hover:not(:disabled) {
+  background: rgba(184, 93, 43, 0.35);
+  border-color: #d68557;
+}
+
+.ctrl-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ctrl-btn.active-toggle {
+  background: var(--copper);
+  border-color: #e39b72;
+  color: #fff;
+}
+
+.ctrl-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+}
+
+.dot-btn {
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(250, 245, 237, 0.55);
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.dot-btn[aria-current="true"] {
+  background: #e08b58;
+  border-color: #e08b58;
+  transform: scale(1.22);
+}
+
+.slide-counter {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: #e6d8c8;
+  min-width: 44px;
+  text-align: center;
+}
+
+.ctrl-sep {
+  width: 1px;
+  height: 20px;
+  background: rgba(223, 209, 192, 0.22);
+}
+
+.deck-toast {
+  position: fixed;
+  right: 28px;
+  bottom: 84px;
+  z-index: 1001;
+  max-width: 480px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: rgba(31, 20, 14, 0.95);
+  color: #faf5ed;
+  border: 1px solid #b85d2b;
+  font-size: 14px;
+  line-height: 1.45;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.deck-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+ul.clean-list {
+  margin: 0;
+  padding-left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.method-badge {
+  display: inline-block;
+  min-width: 82px;
+  text-align: center;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  background: var(--espresso);
+  color: #fffaf3;
+}
+
+.method-post { background: #8f4118; }
+.method-put { background: #5a4638; }
+.method-del { background: #8b261d; }
+  </style>
+</head>
+<body>
+  <div class="deck-viewport" id="deckViewport">
+    <main class="deck-stage" id="deckStage" aria-label="Presentasi Coffee Shop Menu REST API">
+
+      <!-- SLIDE 1: Cover -->
+      <section class="slide active" data-slide="1" aria-hidden="false">
+        <div class="slide-inner">
+          <div class="slide-header">
+            <span class="kicker" data-edit-key="s1-kicker">Midterm Project — Pemrograman Berbasis Platform</span>
+            <span class="slide-tag">01 / 07</span>
+          </div>
+
+          <div class="slide-body">
+            <div class="hero-layout">
+              <div>
+                <div class="hero-eyebrow" data-edit-key="s1-eyebrow">ExpressJS 5.x REST API Architecture</div>
+                <h1 class="hero-title" data-edit-key="s1-title">Coffee Shop Menu REST API</h1>
+                <div class="copper-rule"></div>
+                <p class="hero-subtitle" data-edit-key="s1-subtitle">Rancang bangun layanan backend CRUD modular berbasis Node.js dan Express 5 dengan penyimpanan in-memory, validasi payload ketat, fitur routing modern, serta pipeline middleware terpusat.</p>
+              </div>
+
+              <aside class="identity-card" aria-label="Identitas Mahasiswa">
+                <div class="id-label">Nama Mahasiswa</div>
+                <div class="id-value" data-edit-key="s1-name">Abel Hendrik M. P</div>
+
+                <div class="id-label">NIM</div>
+                <div class="id-value mono" data-edit-key="s1-nim">20230040075</div>
+
+                <div class="id-label">Kelas / Program Studi</div>
+                <div class="id-value" data-edit-key="s1-class">TI25I / S1 Teknik Informatika</div>
+
+                <div class="id-label">Institusi</div>
+                <div class="id-value" data-edit-key="s1-univ">Universitas Nusa Putra</div>
+
+                <div class="id-label">Dosen Pengajar</div>
+                <div class="id-value" data-edit-key="s1-lecturer">NUGRAHA, M.Kom</div>
+              </aside>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span data-edit-key="s1-footer-l">Resource Utama: /menus | Wildcard: /files/*path</span>
+            <span>Express ^5.0.0 | Node.js</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: In-Memory Data Model & 5 Seed Records -->
+      <section class="slide" data-slide="2" aria-hidden="true" inert>
+        <div class="slide-inner">
+          <div class="slide-header">
+            <div>
+              <span class="kicker" data-edit-key="s2-kicker">Model Data &amp; Seed Awal</span>
+              <h2 data-edit-key="s2-title">Struktur Data In-Memory (5 Menu Awal)</h2>
+            </div>
+            <span class="slide-tag">02 / 07</span>
+          </div>
+
+          <div class="slide-body">
+            <div class="grid-2-wide">
+              <div class="card">
+                <h3 data-edit-key="s2-table-title">5 Seed Records di routes/menus.js</h3>
+                <table class="editorial-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Name</th>
+                      <th>Category</th>
+                      <th>Price (IDR)</th>
+                      <th>Stock</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="mono">1</td>
+                      <td data-edit-key="s2-r1-name">Espresso Single</td>
+                      <td><span class="pill">Coffee</span></td>
+                      <td class="mono">15000</td>
+                      <td class="mono">50</td>
+                    </tr>
+                    <tr>
+                      <td class="mono">2</td>
+                      <td data-edit-key="s2-r2-name">Americano Classic</td>
+                      <td><span class="pill">Coffee</span></td>
+                      <td class="mono">18000</td>
+                      <td class="mono">45</td>
+                    </tr>
+                    <tr>
+                      <td class="mono">3</td>
+                      <td data-edit-key="s2-r3-name">Caffe Latte Creamy</td>
+                      <td><span class="pill">Coffee</span></td>
+                      <td class="mono">22000</td>
+                      <td class="mono">30</td>
+                    </tr>
+                    <tr>
+                      <td class="mono">4</td>
+                      <td data-edit-key="s2-r4-name">Matcha Green Tea</td>
+                      <td><span class="pill">Non-Coffee</span></td>
+                      <td class="mono">24000</td>
+                      <td class="mono">25</td>
+                    </tr>
+                    <tr>
+                      <td class="mono">5</td>
+                      <td data-edit-key="s2-r5-name">Croissant Butter</td>
+                      <td><span class="pill">Pastry</span></td>
+                      <td class="mono">20000</td>
+                      <td class="mono">15</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:24px;">
+                <div class="card card-dark">
+                  <h3 data-edit-key="s2-sample-title">Contoh Objek &amp; Auto-ID</h3>
+                  <pre class="code">{
+  id: 3,
+  name: 'Caffe Latte Creamy',
+  category: 'Coffee',
+  price: 22000,
+  stock: 30
+}</pre>
+                </div>
+
+                <div class="card card-accent">
+                  <h3 data-edit-key="s2-notes-title">Aturan Penyimpanan In-Memory</h3>
+                  <ul class="clean-list">
+                    <li><code class="inline">menus</code> <span data-edit-key="s2-n1">menyimpan 1 ID + 4 field (string &amp; number).</span></li>
+                    <li><code class="inline">newId</code> <span data-edit-key="s2-n2">dihitung otomatis via Math.max(...ids) + 1 (atau 1 jika kosong).</span></li>
+                    <li data-edit-key="s2-n3">Data hidup di RAM proses Node.js dan reset ke 5 seed saat server restart.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>Sumber: routes/menus.js (baris 7-13 &amp; 136-143)</span>
+            <span>5 Data Awal | Tanpa Database Eksternal</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: CRUD Route Map, HTTP Codes & Validation Rules -->
+      <section class="slide" data-slide="3" aria-hidden="true" inert>
+        <div class="slide-inner">
+          <div class="slide-header">
+            <div>
+              <span class="kicker" data-edit-key="s3-kicker">Kontrak Endpoint &amp; Validasi</span>
+              <h2 data-edit-key="s3-title">Peta CRUD, Status HTTP &amp; Aturan Validasi</h2>
+            </div>
+            <span class="slide-tag">03 / 07</span>
+          </div>
+
+          <div class="slide-body">
+            <div class="grid-2-wide">
+              <div class="card">
+                <h3 data-edit-key="s3-map-title">Daftar Endpoint Utama</h3>
+                <table class="editorial-table">
+                  <thead>
+                    <tr>
+                      <th>Method</th>
+                      <th>Path</th>
+                      <th>Status</th>
+                      <th>Perilaku</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="method-badge">GET</span></td>
+                      <td class="mono">/</td>
+                      <td class="mono">200</td>
+                      <td data-edit-key="s3-e1">Profil mahasiswa &amp; dokumentasi</td>
+                    </tr>
+                    <tr>
+                      <td><span class="method-badge">GET</span></td>
+                      <td class="mono">/menus</td>
+                      <td class="mono">200</td>
+                      <td data-edit-key="s3-e2">Daftar seluruh menu &amp; total</td>
+                    </tr>
+                    <tr>
+                      <td><span class="method-badge">GET</span></td>
+                      <td class="mono">/menus/:id</td>
+                      <td class="mono">200 / 400 / 404</td>
+                      <td data-edit-key="s3-e3">Detail 1 item berdasarkan ID</td>
+                    </tr>
+                    <tr>
+                      <td><span class="method-badge method-post">POST</span></td>
+                      <td class="mono">/menus</td>
+                      <td class="mono">201 / 400</td>
+                      <td data-edit-key="s3-e4">Tambah item baru (auto ID)</td>
+                    </tr>
+                    <tr>
+                      <td><span class="method-badge method-put">PUT</span></td>
+                      <td class="mono">/menus/:id</td>
+                      <td class="mono">200 / 400 / 404</td>
+                      <td data-edit-key="s3-e5">Full replacement seluruh field</td>
+                    </tr>
+                    <tr>
+                      <td><span class="method-badge method-del">DELETE</span></td>
+                      <td class="mono">/menus/:id</td>
+                      <td class="mono">200 / 401 / 404</td>
+                      <td data-edit-key="s3-e6">Hapus item (header x-auth-token: [REDACTED])</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:24px;">
+                <div class="card card-accent">
+                  <h3 data-edit-key="s3-val-title">Validasi ID (parseMenuId)</h3>
+                  <ul class="clean-list">
+                    <li><code class="inline">/^[1-9]\d*$/</code> <span data-edit-key="s3-v1">dan Number.isSafeInteger(id).</span></li>
+                    <li><code class="inline">400 Bad Request</code> <span data-edit-key="s3-v2">jika ID bernilai 0, negatif, desimal, atau teks.</span></li>
+                  </ul>
+                </div>
+
+                <div class="card">
+                  <h3 data-edit-key="s3-body-title">Validasi Payload (validateMenuPayload)</h3>
+                  <ul class="clean-list">
+                    <li data-edit-key="s3-b1">Body wajib JSON object valid (bukan null atau array).</li>
+                    <li><code class="inline">name</code> &amp; <code class="inline">category</code>: <span data-edit-key="s3-b2">string tidak kosong (di-trim).</span></li>
+                    <li><code class="inline">price</code>: <span data-edit-key="s3-b3">number finite lebih besar dari 0.</span></li>
+                    <li><code class="inline">stock</code>: <span data-edit-key="s3-b4">safe integer lebih besar atau sama dengan 0.</span></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>Sumber: index.js &amp; routes/menus.js (parseMenuId, validateMenuPayload)</span>
+            <span>Konsisten: success boolean + message/data</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: Express 5 Routing Features & Route Order -->
+      <section class="slide" data-slide="4" aria-hidden="true" inert>
+        <div class="slide-inner">
+          <div class="slide-header">
+            <div>
+              <span class="kicker" data-edit-key="s4-kicker">Fitur Routing Modern Express 5</span>
+              <h2 data-edit-key="s4-title">Optional Parameter, Wildcard Array &amp; Urutan Route</h2>
+            </div>
+            <span class="slide-tag">04 / 07</span>
+          </div>
+
+          <div class="slide-body">
+            <div class="grid-3">
+              <div class="card">
+                <span class="pill">Express 5 Optional</span>
+                <h3 style="margin-top:16px;" data-edit-key="s4-c1-title">/category{/:name}</h3>
+                <p data-edit-key="s4-c1-desc">Sintaks kurung kurawal menggantikan tanda tanya opsional dari Express 4.</p>
+                <pre class="code" style="margin-top:16px;">router.get('/category{/:name}', ...)</pre>
+                <ul class="clean-list" style="margin-top:18px;">
+                  <li><code class="inline">/menus/category</code> <span data-edit-key="s4-c1-l1">- semua menu</span></li>
+                  <li><code class="inline">/menus/category/Coffee</code> <span data-edit-key="s4-c1-l2">- filter case-insensitive</span></li>
+                </ul>
+              </div>
+
+              <div class="card">
+                <span class="pill">Named Wildcard Array</span>
+                <h3 style="margin-top:16px;" data-edit-key="s4-c2-title">/files/*path</h3>
+                <p data-edit-key="s4-c2-desc">Express 5 mengurai parameter wildcard bernama menjadi array segmen string.</p>
+                <pre class="code" style="margin-top:16px;">GET /files/images/coffee/latte.jpg
+// rawSegments: ['images', 'coffee', 'latte.jpg']
+// joinedPath:  'images/coffee/latte.jpg'</pre>
+                <p style="margin-top:16px; font-size:20px;" data-edit-key="s4-c2-note">Catatan: endpoint ini mengembalikan metadata segmen JSON, bukan byte file dari disk.</p>
+              </div>
+
+              <div class="card card-accent">
+                <span class="pill pill-warn">Routing Order Rule</span>
+                <h3 style="margin-top:16px;" data-edit-key="s4-c3-title">/search Sebelum /:id</h3>
+                <p data-edit-key="s4-c3-desc">Di routes/menus.js, /search dan /category{/:name} wajib didaftarkan sebelum /:id.</p>
+                <pre class="code" style="margin-top:16px;">1. GET /menus/search?name=latte
+2. GET /menus/category{/:name}
+3. router.route('/:id')</pre>
+                <p style="margin-top:16px; font-size:20px;" data-edit-key="s4-c3-note">Jika terbalik, segmen 'search' dianggap :id dan ditolak 400 oleh parseMenuId.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>Sumber: index.js (baris 53-61) &amp; routes/menus.js (baris 71-152)</span>
+            <span>Bonus Route: GET /menus/search?name=...</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: Middleware Pipeline, Async Errors & Demo Auth Caveat -->
+      <section class="slide" data-slide="5" aria-hidden="true" inert>
+        <div class="slide-inner">
+          <div class="slide-header">
+            <div>
+              <span class="kicker" data-edit-key="s5-kicker">Arsitektur Eksekusi Request</span>
+              <h2 data-edit-key="s5-title">Middleware Pipeline, Async Error &amp; Demo Auth</h2>
+            </div>
+            <span class="slide-tag">05 / 07</span>
+          </div>
+
+          <div class="slide-body">
+            <div class="grid-2-wide">
+              <div class="pipeline-list">
+                <div class="pipeline-step">
+                  <div class="step-num">1</div>
+                  <div>
+                    <strong data-edit-key="s5-p1-t">express.json()</strong>
+                    <div style="font-size:20px; color:var(--espresso-soft);" data-edit-key="s5-p1-d">Parse body JSON; SyntaxError otomatis diteruskan sebagai 400.</div>
+                  </div>
+                  <span class="pill">Parser</span>
+                </div>
+
+                <div class="pipeline-step">
+                  <div class="step-num">2</div>
+                  <div>
+                    <strong data-edit-key="s5-p2-t">logger (middleware.js)</strong>
+                    <div style="font-size:20px; color:var(--espresso-soft);" data-edit-key="s5-p2-d">Mencatat timestamp, method, dan originalUrl sebelum route.</div>
+                  </div>
+                  <span class="pill">Audit</span>
+                </div>
+
+                <div class="pipeline-step">
+                  <div class="step-num">3</div>
+                  <div>
+                    <strong data-edit-key="s5-p3-t">Routes &amp; requireAuth</strong>
+                    <div style="font-size:20px; color:var(--espresso-soft);" data-edit-key="s5-p3-d">Endpoint /, /files/*path, /menus; DELETE dijaga requireAuth.</div>
+                  </div>
+                  <span class="pill">Logic</span>
+                </div>
+
+                <div class="pipeline-step">
+                  <div class="step-num">4</div>
+                  <div>
+                    <strong data-edit-key="s5-p4-t">notFound</strong>
+                    <div style="font-size:20px; color:var(--espresso-soft);" data-edit-key="s5-p4-d">Menangkap seluruh URL tak terdaftar dengan status 404.</div>
+                  </div>
+                  <span class="pill">404</span>
+                </div>
+
+                <div class="pipeline-step">
+                  <div class="step-num">5</div>
+                  <div>
+                    <strong data-edit-key="s5-p5-t">errorHandler(err, req, res, next)</strong>
+                    <div style="font-size:20px; color:var(--espresso-soft);" data-edit-key="s5-p5-d">Terminal handler 4 parameter untuk 400, 404, 413, 415, dan 500.</div>
+                  </div>
+                  <span class="pill">Errors</span>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:24px;">
+                <div class="card card-dark">
+                  <h3 data-edit-key="s5-async-title">Propagasi Error Async Express 5</h3>
+                  <p style="font-size:20px; color:#e6d8c8;" data-edit-key="s5-async-desc">Pada Express 5, rejected promise atau throw error di route async otomatis diteruskan ke errorHandler.</p>
+                  <pre class="code" style="margin-top:12px;">const error = new Error(...);
+error.status = 404;
+throw error; // tanpa try/catch</pre>
+                </div>
+
+                <div class="card card-accent">
+                  <span class="pill pill-warn">Demo-Only Auth Caveat</span>
+                  <h3 style="margin-top:12px;" data-edit-key="s5-auth-title">Token Statis [REDACTED]</h3>
+                  <p style="font-size:20px;" data-edit-key="s5-auth-desc">Header x-auth-token: [REDACTED] di middleware.js hanya simulasi otorisasi statis untuk demo akademik, bukan standar keamanan produksi.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>Sumber: index.js (baris 13-70) &amp; middleware.js (baris 4-81)</span>
+            <span>Express 5 Native Async Error Handling</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: Live API Walkthrough Video -->
+      <section class="slide" data-slide="6" aria-hidden="true" inert>
+        <div class="slide-inner">
+          <div class="slide-header">
+            <div>
+              <span class="kicker" data-edit-key="s6-kicker">Rekaman Pengujian API Langsung</span>
+              <h2 data-edit-key="s6-title">Demo Video: 15 Skenario ke Server Node.js Aktif</h2>
+            </div>
+            <span class="slide-tag">06 / 07</span>
+          </div>
+
+          <div class="slide-body">
+            <div class="video-stage">
+              <div class="video-frame">
+                <video id="demoVideo" controls preload="metadata" poster="./demo/api-demo-poster.jpg" src="./demo/api-demo.mp4">
+                  Browser Anda tidak mendukung pemutaran video HTML5. Jalankan berkas ./demo/api-demo.mp4 secara langsung.
+                </video>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:20px;">
+                <div class="card">
+                  <h3 data-edit-key="s6-flow-title">Cakupan 15 Skenario Nyata</h3>
+                  <ul class="clean-list" style="font-size:20px;">
+                    <li data-edit-key="s6-f1">Skenario 1-6: GET /, /menus, /:id, /category, /search</li>
+                    <li data-edit-key="s6-f2">Skenario 7-9: POST 201, PUT full payload 200, validasi gagal 400</li>
+                    <li data-edit-key="s6-f3">Skenario 10-12: DELETE tanpa token 401, dengan token [REDACTED] 200, cek 404</li>
+                    <li data-edit-key="s6-f4">Skenario 13-15: /files/*path, /unknown 404, verifikasi 5 seed akhir</li>
+                  </ul>
+                </div>
+
+                <div class="card card-accent">
+                  <h3 data-edit-key="s6-export-title">Catatan Ekspor HTML</h3>
+                  <p style="font-size:19px;" data-edit-key="s6-export-note">Video diputar dari jalur relatif ./demo/api-demo.mp4. Jika Anda mengunduh HTML presentasi ini, simpan folder demo/ di samping file HTML hasil ekspor karena video tidak ditanam di dalam file HTML.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>Sumber rekaman: demo/record_demo.py -> demo/api-demo.mp4 (H.264 1280x720)</span>
+            <span>Respons API Aktual | Token Disamarkan [REDACTED]</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: Honest Limitations & Q&A -->
+      <section class="slide" data-slide="7" aria-hidden="true" inert>
+        <div class="slide-inner">
+          <div class="slide-header">
+            <div>
+              <span class="kicker" data-edit-key="s7-kicker">Evaluasi Jujur &amp; Sesi Tanya Jawab</span>
+              <h2 data-edit-key="s7-title">Batasan Sistem &amp; Poin Kunci Q&amp;A</h2>
+            </div>
+            <span class="slide-tag">07 / 07</span>
+          </div>
+
+          <div class="slide-body">
+            <div class="grid-2">
+              <div class="card card-accent">
+                <span class="pill pill-warn">Batasan Teknis Saat Ini</span>
+                <h3 style="margin-top:16px;" data-edit-key="s7-lim-title">Transparansi Implementasi</h3>
+                <ul class="clean-list" style="margin-top:16px;">
+                  <li>
+                    <strong>Data Reset saat Restart:</strong>
+                    <span data-edit-key="s7-l1">Array menus tersimpan di RAM tanpa database; perubahan POST/PUT/DELETE hilang saat proses Node berhenti.</span>
+                  </li>
+                  <li>
+                    <strong>Demo Auth Statis:</strong>
+                    <span data-edit-key="s7-l2">requireAuth hanya membandingkan header x-auth-token: [REDACTED] secara statis tanpa JWT atau session.</span>
+                  </li>
+                  <li>
+                    <strong>Wildcard Tanpa File Disk:</strong>
+                    <span data-edit-key="s7-l3">GET /files/*path menampilkan segmen array Express 5, bukan mengirim file statis dari disk.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="card">
+                <span class="pill pill-ok">Kesiapan Q&amp;A Dosen</span>
+                <h3 style="margin-top:16px;" data-edit-key="s7-qa-title">Jawaban Singkat Arsitektur</h3>
+                <ul class="clean-list" style="margin-top:16px;">
+                  <li>
+                    <strong>Mengapa urutan middleware krusial?</strong>
+                    <span data-edit-key="s7-q1">express.json() dan logger berjalan sebelum route; notFound menangkap sisa URL; errorHandler (4 argumen) di paling akhir menangkap error terpusat.</span>
+                  </li>
+                  <li>
+                    <strong>Mengapa /search &amp; /category di atas /:id?</strong>
+                    <span data-edit-key="s7-q2">Agar segmen statis tidak tertangkap sebagai parameter :id.</span>
+                  </li>
+                  <li>
+                    <strong>Mengapa async route aman tanpa try/catch?</strong>
+                    <span data-edit-key="s7-q3">Express 5 meneruskan error dari fungsi async langsung ke errorHandler.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>Abel Hendrik M. P (20230040075) | TI25I | Universitas Nusa Putra</span>
+            <span>Terima Kasih | Sesi Tanya Jawab</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Outside the 1920x1080 stage: Presentation Navigation & Edit Controls -->
+  <nav class="deck-controls" aria-label="Kontrol Navigasi Presentasi">
+    <button type="button" class="ctrl-btn" id="prevBtn" aria-label="Slide sebelumnya">Prev</button>
+    <div class="ctrl-dots" id="dotContainer" role="tablist" aria-label="Pilih slide"></div>
+    <span class="slide-counter" id="slideCounter" aria-live="polite">1 / 7</span>
+    <button type="button" class="ctrl-btn" id="nextBtn" aria-label="Slide berikutnya">Next</button>
+    <span class="ctrl-sep" aria-hidden="true"></span>
+    <button type="button" class="ctrl-btn" id="editToggleBtn" aria-pressed="false">Edit</button>
+    <button type="button" class="ctrl-btn" id="saveEditsBtn">Save</button>
+    <button type="button" class="ctrl-btn" id="resetEditsBtn">Reset</button>
+    <button type="button" class="ctrl-btn" id="downloadBtn">Download HTML</button>
+  </nav>
+
+  <div class="deck-toast" id="deckToast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'coffee-api-deck-edits-v1';
+      var STAGE_W = 1920;
+      var STAGE_H = 1080;
+
+      var stage = document.getElementById('deckStage');
+      var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+      var totalSlides = slides.length;
+      var currentIndex = 0;
+      var isEditing = false;
+
+      var prevBtn = document.getElementById('prevBtn');
+      var nextBtn = document.getElementById('nextBtn');
+      var dotContainer = document.getElementById('dotContainer');
+      var counterEl = document.getElementById('slideCounter');
+      var editToggleBtn = document.getElementById('editToggleBtn');
+      var saveEditsBtn = document.getElementById('saveEditsBtn');
+      var resetEditsBtn = document.getElementById('resetEditsBtn');
+      var downloadBtn = document.getElementById('downloadBtn');
+      var toastEl = document.getElementById('deckToast');
+      var demoVideo = document.getElementById('demoVideo');
+
+      var toastTimer = null;
+      function showToast(message) {
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 4200);
+      }
+
+      var editableEls = Array.prototype.slice.call(document.querySelectorAll('[data-edit-key]'));
+      var defaultTexts = {};
+      editableEls.forEach(function (el) {
+        var key = el.getAttribute('data-edit-key');
+        if (key) {
+          defaultTexts[key] = el.textContent;
+        }
+      });
+
+      function fitStage() {
+        var vw = window.innerWidth || document.documentElement.clientWidth;
+        var vh = window.innerHeight || document.documentElement.clientHeight;
+        var scale = Math.min(vw / STAGE_W, vh / STAGE_H);
+        var tx = (vw - STAGE_W * scale) / 2;
+        var ty = (vh - STAGE_H * scale) / 2;
+        stage.style.transform = 'translate(' + tx + 'px, ' + ty + 'px) scale(' + scale + ')';
+      }
+
+      var dotButtons = [];
+      for (var i = 0; i < totalSlides; i++) {
+        (function (idx) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'dot-btn';
+          btn.setAttribute('aria-label', 'Slide ' + (idx + 1));
+          btn.setAttribute('aria-current', idx === 0 ? 'true' : 'false');
+          btn.addEventListener('click', function () {
+            goToSlide(idx);
+          });
+          dotContainer.appendChild(btn);
+          dotButtons.push(btn);
+        })(i);
+      }
+
+      function goToSlide(index) {
+        var target = Math.max(0, Math.min(totalSlides - 1, index));
+        // Always synchronize controls, including the initial cover render.
+        // An already-active slide still needs boundary buttons and ARIA state.
+
+        if (demoVideo && !demoVideo.paused && currentIndex !== target) {
+          try { demoVideo.pause(); } catch (_) {}
+        }
+
+        currentIndex = target;
+
+        slides.forEach(function (slide, idx) {
+          var active = idx === currentIndex;
+          slide.classList.toggle('active', active);
+          slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+          if (active) {
+            slide.removeAttribute('inert');
+          } else {
+            slide.setAttribute('inert', '');
+          }
+        });
+
+        dotButtons.forEach(function (dot, idx) {
+          dot.setAttribute('aria-current', idx === currentIndex ? 'true' : 'false');
+        });
+
+        counterEl.textContent = (currentIndex + 1) + ' / ' + totalSlides;
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === totalSlides - 1;
+      }
+
+      prevBtn.addEventListener('click', function () {
+        goToSlide(currentIndex - 1);
+      });
+      nextBtn.addEventListener('click', function () {
+        goToSlide(currentIndex + 1);
+      });
+
+      function shouldIgnoreShortcut(target, key) {
+        if (!target) return false;
+        if (target.isContentEditable) return true;
+        var tag = target.tagName ? target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'VIDEO') {
+          return true;
+        }
+        if (tag === 'BUTTON' && key === ' ') {
+          return true;
+        }
+        if (target.closest && target.closest('[contenteditable="true"], video')) {
+          return true;
+        }
+        return false;
+      }
+
+      document.addEventListener('keydown', function (e) {
+        if (shouldIgnoreShortcut(e.target, e.key) || shouldIgnoreShortcut(document.activeElement, e.key)) {
+          return;
+        }
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        switch (e.key) {
+          case 'ArrowRight':
+          case 'ArrowDown':
+          case 'PageDown':
+          case ' ':
+            e.preventDefault();
+            goToSlide(currentIndex + 1);
+            break;
+          case 'ArrowLeft':
+          case 'ArrowUp':
+          case 'PageUp':
+            e.preventDefault();
+            goToSlide(currentIndex - 1);
+            break;
+          case 'Home':
+            e.preventDefault();
+            goToSlide(0);
+            break;
+          case 'End':
+            e.preventDefault();
+            goToSlide(totalSlides - 1);
+            break;
+        }
+      });
+
+      var touchStartX = null;
+      var touchStartY = null;
+      document.addEventListener('touchstart', function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      document.addEventListener('touchend', function (e) {
+        if (touchStartX === null || !e.changedTouches || !e.changedTouches.length) return;
+        var dx = e.changedTouches[0].clientX - touchStartX;
+        var dy = e.changedTouches[0].clientY - touchStartY;
+        touchStartX = null;
+        touchStartY = null;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) goToSlide(currentIndex + 1);
+          else goToSlide(currentIndex - 1);
+        }
+      }, { passive: true });
+
+      function setEditMode(enabled) {
+        isEditing = Boolean(enabled);
+        document.body.classList.toggle('is-editing', isEditing);
+        editToggleBtn.classList.toggle('active-toggle', isEditing);
+        editToggleBtn.setAttribute('aria-pressed', isEditing ? 'true' : 'false');
+        editToggleBtn.textContent = isEditing ? 'Done Edit' : 'Edit';
+
+        editableEls.forEach(function (el) {
+          if (isEditing) {
+            el.setAttribute('contenteditable', 'true');
+          } else {
+            el.removeAttribute('contenteditable');
+          }
+        });
+      }
+
+      function saveEdits() {
+        var payload = {};
+        editableEls.forEach(function (el) {
+          var key = el.getAttribute('data-edit-key');
+          if (key) {
+            payload[key] = el.textContent;
+          }
+        });
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          showToast('Perubahan teks disimpan ke localStorage.');
+        } catch (err) {
+          showToast('Gagal menyimpan ke localStorage: ' + (err && err.message ? err.message : 'akses ditolak'));
+        }
+      }
+
+      function loadEdits() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return;
+          editableEls.forEach(function (el) {
+            var key = el.getAttribute('data-edit-key');
+            if (key && typeof parsed[key] === 'string') {
+              el.textContent = parsed[key];
+            }
+          });
+        } catch (_) {
+          // Abaikan error localStorage agar presentasi tetap berjalan
+        }
+      }
+
+      function resetEdits() {
+        editableEls.forEach(function (el) {
+          var key = el.getAttribute('data-edit-key');
+          if (key && Object.prototype.hasOwnProperty.call(defaultTexts, key)) {
+            el.textContent = defaultTexts[key];
+          }
+        });
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+          showToast('Teks dikembalikan ke versi awal dan penyimpanan lokal dibersihkan.');
+        } catch (err) {
+          showToast('Teks dikembalikan ke versi awal (localStorage tidak tersedia).');
+        }
+      }
+
+      editToggleBtn.addEventListener('click', function () {
+        setEditMode(!isEditing);
+        showToast(isEditing ? 'Mode edit aktif: klik teks bergaris putus untuk mengubah.' : 'Mode edit dimatikan.');
+      });
+
+      saveEditsBtn.addEventListener('click', function () {
+        saveEdits();
+      });
+
+      resetEditsBtn.addEventListener('click', function () {
+        resetEdits();
+      });
+
+      downloadBtn.addEventListener('click', function () {
+        var cloneRoot = document.documentElement.cloneNode(true);
+
+        var cloneBody = cloneRoot.querySelector('body');
+        if (cloneBody) {
+          cloneBody.classList.remove('is-editing');
+        }
+
+        var cloneEditables = cloneRoot.querySelectorAll('[contenteditable]');
+        cloneEditables.forEach(function (el) {
+          el.removeAttribute('contenteditable');
+        });
+
+        var cloneEditBtn = cloneRoot.querySelector('#editToggleBtn');
+        if (cloneEditBtn) {
+          cloneEditBtn.classList.remove('active-toggle');
+          cloneEditBtn.setAttribute('aria-pressed', 'false');
+          cloneEditBtn.textContent = 'Edit';
+        }
+
+        var cloneSlides = cloneRoot.querySelectorAll('.slide');
+        cloneSlides.forEach(function (s, idx) {
+          var isFirst = idx === 0;
+          s.classList.toggle('active', isFirst);
+          s.setAttribute('aria-hidden', isFirst ? 'false' : 'true');
+          if (isFirst) {
+            s.removeAttribute('inert');
+          } else {
+            s.setAttribute('inert', '');
+          }
+        });
+
+        var cloneDots = cloneRoot.querySelector('#dotContainer');
+        if (cloneDots) {
+          cloneDots.textContent = '';
+        }
+        var cloneCounter = cloneRoot.querySelector('#slideCounter');
+        if (cloneCounter) {
+          cloneCounter.textContent = '1 / ' + totalSlides;
+        }
+        var clonePrev = cloneRoot.querySelector('#prevBtn');
+        if (clonePrev) clonePrev.disabled = true;
+        var cloneNext = cloneRoot.querySelector('#nextBtn');
+        if (cloneNext) cloneNext.disabled = totalSlides <= 1;
+
+        var cloneToast = cloneRoot.querySelector('#deckToast');
+        if (cloneToast) {
+          cloneToast.classList.remove('show');
+          cloneToast.textContent = '';
+        }
+
+        var cloneVideo = cloneRoot.querySelector('#demoVideo');
+        if (cloneVideo) {
+          cloneVideo.setAttribute('src', './demo/api-demo.mp4');
+        }
+
+        var htmlOut = '<!DOCTYPE html>\n' + cloneRoot.outerHTML;
+        var blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'coffee-shop-api-presentation.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+
+        showToast('HTML diekspor (reset ke Slide 1). Simpan folder demo/ di samping file ini agar ./demo/api-demo.mp4 tetap dapat diputar.');
+      });
+
+      loadEdits();
+      fitStage();
+      goToSlide(0);
+      window.addEventListener('resize', fitStage);
+    })();
+  </script>
+</body>
+</html>

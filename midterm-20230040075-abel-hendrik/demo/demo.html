@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live API Walkthrough — Coffee Shop Menu ExpressJS 5</title>
+  <style>
+    :root {
+      --bg: #17100c;
+      --paper: #faf5ed;
+      --surface: #fffdf9;
+      --surface-alt: #f2e8da;
+      --espresso: #1f140e;
+      --espresso-soft: #4a3529;
+      --muted: #6e5749;
+      --copper: #b85d2b;
+      --copper-deep: #8f4118;
+      --border: #dfd1c0;
+      --code-bg: #1e1510;
+      --code-fg: #f7efe5;
+      --ok-bg: #e4f2e6;
+      --ok-fg: #1d5926;
+      --err-bg: #fbe7e5;
+      --err-fg: #9c1f16;
+      --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 1280px;
+      height: 720px;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--espresso);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      width: 1280px;
+      height: 720px;
+      display: grid;
+      grid-template-rows: 64px 1fr 40px;
+      background:
+        radial-gradient(circle at 95% 5%, rgba(184, 93, 43, 0.1) 0%, transparent 40%),
+        var(--paper);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      background: var(--espresso);
+      color: var(--paper);
+      border-bottom: 3px solid var(--copper);
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #dfb192;
+    }
+
+    .topbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+      font-family: var(--font-mono);
+    }
+
+    .badge-idle { background: #3b2a20; color: #f5e6d7; }
+    .badge-pass { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge-fail { background: var(--err-bg); color: var(--err-fg); }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 18px;
+      padding: 16px 24px;
+      min-height: 0;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .scenario-list {
+      flex: 1;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      display: grid;
+      grid-template-rows: repeat(15, 1fr);
+      gap: 2px;
+      min-height: 0;
+    }
+
+    .sc-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--espresso-soft);
+      border: 1px solid transparent;
+    }
+
+    .sc-item.is-current {
+      background: #f6e4d5;
+      border-color: var(--copper);
+      color: var(--espresso);
+      font-weight: 700;
+    }
+
+    .sc-item.is-pass .sc-dot {
+      background: #237831;
+    }
+
+    .sc-item.is-fail .sc-dot {
+      background: #b9241a;
+    }
+
+    .sc-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #cbbba8;
+      flex-shrink: 0;
+    }
+
+    .sc-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .control-box {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .token-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .token-input {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid #c7b49f;
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--espresso);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      appearance: none;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: var(--copper);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--copper-deep);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid #c2af9b;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: var(--surface);
+      color: var(--espresso);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .main-stage {
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+
+    .request-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .req-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .method-pill {
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--espresso);
+      flex-shrink: 0;
+    }
+
+    .method-POST { background: #8f4118; }
+    .method-PUT { background: #5a4638; }
+    .method-DELETE { background: #8b261d; }
+
+    .req-path {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--espresso);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .req-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .meta-chip {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .caption-card {
+      background: #f5ebe0;
+      border-color: #d6beaa;
+    }
+
+    .caption-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--copper-deep);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .caption-text {
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--espresso);
+      margin: 0;
+    }
+
+    .response-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--code-bg);
+      border-color: #3b2a20;
+      color: var(--code-fg);
+    }
+
+    .resp-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #3c2b21;
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    .resp-status-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-chip {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .status-2xx { background: #1e4b27; color: #d6f5dc; }
+    .status-4xx { background: #6b231b; color: #ffd9d6; }
+    .status-idle { background: #3b2a20; color: #f2e5d5; }
+
+    .assert-chip {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .assert-pass { background: #214e2b; color: #d6f5dc; }
+    .assert-fail { background: #8f1f18; color: #ffe1de; }
+
+    .resp-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .resp-grid.has-req-body {
+      grid-template-columns: 0.38fr 0.62fr;
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: #140d0a;
+      border: 1px solid #38271e;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .pane-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #d8a684;
+      margin-bottom: 6px;
+    }
+
+    pre.json-view {
+      margin: 0;
+      flex: 1;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.45;
+      color: #f7efe5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .footerbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--espresso-soft);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-title">Coffee Shop REST API — Live Fetch Walkthrough</span>
+        <span class="brand-sub" id="originDisplay">Origin: -</span>
+      </div>
+      <div class="topbar-meta">
+        <span id="stepProgress">Skenario 0 / 15</span>
+        <span class="badge badge-idle" id="overallBadge">SIAP</span>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <div class="scenario-list" id="scenarioList" aria-label="Daftar 15 skenario pengujian"></div>
+
+        <div class="control-box">
+          <div class="token-row" id="tokenRow">
+            <input type="password" class="token-input" id="manualTokenInput" placeholder="Token demo-only (x-auth-token)" aria-label="Token demo-only opsional">
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="nextStepBtn">Mulai Skenario 1</button>
+            <button type="button" class="btn-secondary" id="resetBtn">Reset</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-stage">
+        <section class="card">
+          <div class="request-header">
+            <div class="req-left">
+              <span class="method-pill" id="reqMethod">READY</span>
+              <span class="req-path" id="reqPath">Klik "Mulai Skenario 1" untuk memanggil Express 5 API</span>
+            </div>
+            <span class="meta-chip" id="reqStepTag">0 / 15</span>
+          </div>
+          <div class="req-meta" id="reqMeta">
+            <span class="meta-chip">Mode: Live Same-Origin fetch()</span>
+            <span class="meta-chip">Target: Server Node.js index.js</span>
+            <span class="meta-chip">Auth Header: [REDACTED] (demo-only)</span>
+          </div>
+        </section>
+
+        <section class="card caption-card">
+          <div class="caption-kicker" id="captionTitle">Penjelasan Skenario</div>
+          <p class="caption-text" id="captionText">Walkthrough ini menjalankan 15 skenario berurutan ke server Node.js Express 5 aktif menggunakan fetch() nyata, memverifikasi kode status HTTP serta isi JSON respons, dan menyamarkan nilai token statis demo.</p>
+        </section>
+
+        <section class="card response-card">
+          <div class="resp-bar">
+            <div class="resp-status-group">
+              <span class="status-chip status-idle" id="httpStatusChip">HTTP: -</span>
+              <span id="latencyText">Latency: -</span>
+            </div>
+            <span class="assert-chip" id="assertChip">Menunggu eksekusi</span>
+          </div>
+
+          <div class="resp-grid" id="respGrid">
+            <div class="pane" id="reqBodyPane" style="display:none;">
+              <div class="pane-title">Request JSON Body</div>
+              <pre class="json-view" id="reqBodyPre"></pre>
+            </div>
+            <div class="pane">
+              <div class="pane-title">Actual JSON Response (Redacted)</div>
+              <pre class="json-view" id="respBodyPre">Belum ada respons. Setiap langkah akan memanggil endpoint nyata dan memeriksa isi JSON-nya.</pre>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="footerbar">
+      <span>Abel Hendrik M. P (20230040075) | TI25I | Universitas Nusa Putra</span>
+      <span>Token auth bersifat demo-only dan disamarkan [REDACTED] di seluruh tampilan &amp; log</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var injectedDemoToken = null;
+      var createdMenuId = null;
+      var currentStepIdx = -1;
+      var isRunning = false;
+      var stepRecords = [];
+
+      var SEED_NAMES = [
+        'Espresso Single',
+        'Americano Classic',
+        'Caffe Latte Creamy',
+        'Matcha Green Tea',
+        'Croissant Butter'
+      ];
+
+      function escapeRegExp(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+
+      function getActiveToken() {
+        if (typeof injectedDemoToken === 'string' && injectedDemoToken.length > 0) {
+          return injectedDemoToken;
+        }
+        var manualEl = document.getElementById('manualTokenInput');
+        if (manualEl && typeof manualEl.value === 'string' && manualEl.value.trim().length > 0) {
+          return manualEl.value.trim();
+        }
+        return '';
+      }
+
+      function redactSensitive(text) {
+        if (typeof text !== 'string') return '';
+        var out = text;
+        var token = getActiveToken();
+        if (token) {
+          out = out.replace(new RegExp(escapeRegExp(token), 'g'), '[REDACTED]');
+        }
+        out = out.replace(/(x-auth-token:\s*|Gunakan:\s*)([^\s)'",}]+)/gi, '$1[REDACTED]');
+        return out;
+      }
+
+      // Exposed solely for Playwright runtime token injection into JS memory
+      window.__setDemoAuthToken = function (token) {
+        if (typeof token === 'string' && token.length > 0) {
+          injectedDemoToken = token;
+          var tokenRow = document.getElementById('tokenRow');
+          if (tokenRow) {
+            tokenRow.style.display = 'none';
+          }
+          return true;
+        }
+        return false;
+      };
+
+      window.__demoWalkthroughState = function () {
+        return {
+          totalScenarios: scenarios.length,
+          completed: stepRecords.length,
+          createdMenuId: createdMenuId,
+          allPassed: stepRecords.length === scenarios.length && stepRecords.every(function (r) { return r.passed; }),
+          steps: stepRecords.slice()
+        };
+      };
+
+      var scenarios = [
+        {
+          id: 1,
+          label: 'GET /',
+          method: 'GET',
+          buildPath: function () { return '/'; },
+          caption: 'Memanggil endpoint root GET / untuk memverifikasi identitas mahasiswa, tema Coffee Shop Menu, versi ExpressJS 5.x, dan daftar dokumentasi API (token disamarkan [REDACTED]).',
+          expectedStatus: 200,
+          assertFn: function (status, data) {
+            if (status !== 200) return 'Expected HTTP 200, got ' + status;
+            if (!data || data.success !== true) return 'Field success bukan true';
+            if (!data.student || data.student.nim !== '20230040075') return 'NIM mahasiswa tidak sesuai';
+            if (data.version !== 'ExpressJS 5.x') return 'Version bukan ExpressJS 5.x';
+            if (!data.documentation || !data.documentation.list_menus) return 'Dokumentasi endpoint tidak lengkap';
+            return null;
+          }
+        },
+        {
+          id: 2,
+          label: 'GET /menus (5 seeds)',
+          method: 'GET',
+          buildPath: function () { return '/menus'; },
+          caption: 'Mengambil seluruh daftar menu awal dari memori Node.js. Memastikan server mengembalikan tepat 5 data seed awal (ID 1 sampai 5).',
+          expectedStatus: 200,
+          assertFn: function (status, data) {
+            if (status !== 200) return 'Expected HTTP 200, got ' + status;
+            if (!data || data.success !== true) return 'Field success bukan true';
+            if (data.total !== 5 || !Array.isArray(data.data) || data.data.length !== 5) return 'Jumlah seed awal bukan 5';
+            for (var i = 0; i < 5; i++) {
+              if (data.data[i].id !== i + 1 || data.data[i].name !== SEED_NAMES[i]) {
+                return 'Data seed index ' + i + ' tidak cocok';
+              }
+            }
+            return null;
+          }
+        },
+        {
+          id: 3,
+          label: 'GET /menus/3',
+          method: 'GET',
+          buildPath: function () { return '/menus/3'; },
+          caption: 'Mengambil detail 1 menu spesifik menggunakan parameter route /:id (ID 3: Caffe Latte Creamy, harga 22000, stok 30).',
+          expectedStatus: 200,
+          assertFn: function (status, data) {
+            if (status !== 200) return 'Expected HTTP 200, got ' + status;
+            if (!data || data.success !== true || !data.data) return 'Payload detail menu tidak valid';
+            if (data.data.id !== 3 || data.data.name !== 'Caffe Latte Creamy' || data.data.price !== 22000) {
+              return 'Detail menu ID 3 tidak sesuai';
+            }
+            return null;
+          }
+        },
+        {
+          id: 4,
+          label: 'GET /menus/category',
+          method: 'GET',
+          buildPath: function () { return '/menus/category'; },
+          caption: 'Menguji sintaks optional parameter Express 5 /category{/:name} tanpa menyertakan nama kategori, sehingga seluruh 5 menu dikembalikan.',
+          expectedStatus: 200,
+          assertFn: function (status, data) {
+            if (status !== 200) return 'Expected HTTP 200, got ' + status;
+            if (!data || data.success !== true || !Array.isArray(data.data) || data.data.length !== 5) {
+              return 'Response /menus/category harus mengembalikan 5 item';
+            }
+            return null;
+          }
+        },
+        {
+          id: 5,
+          label: 'GET /menus/category/Coffee',
+          method: 'GET',
+          buildPath: function () { return '/menus/category/Coffee'; },
+          caption: 'Menguji optional parameter /category{/:name} dengan nilai Coffee. API memfilter kategori secara case-insensitive dan menghasilkan 3 item Coffee.',
+          expectedStatus: 200,
+          assertFn: function (status, data) {
+            if (status !== 200) return 'Expected HTTP 200, got ' + status;
+            if (!data || data.success !== true || data.total !== 3 || !Array.isArray(data.data) || data.data.length !== 3) {
+              return 'Filter kategori Coffee harus berjumlah 3';
+            }
+            var allCoffee = data.data.every(function (m) { return m.category === 'Coffee'; });
+            if (!allCoffee) return 'Ada item di luar kategori Coffee';
+            return null;
+          }
+        },
+        {
+          id: 6,
+          label: 'GET /menus/search?name=latte',
+          method: 'GET',
+          buildPath: function () { return '/menus/search?name=latte'; },
+          caption: 'Menguji bonus route pencarian query string. Karena /search didefinisikan sebelum /:id di routes/menus.js, kata "search" tidak tertangkap sebagai :id.',
+          expectedStatus: 200,
+          assertFn: function (status, data) {
+            if (status !== 200) return 'Expected HTTP 200, got ' + status;
+            if (!data || data.success !== true || data.query !== 'latte') return 'Query search tidak sesuai';
+            if (!Array.isArray(data.data) || data.total < 1 || data.data[0].id !== 3) {
+              return 'Hasil pencarian latte tidak menemukan ID 3';
+            }
+            return null;
+          }
+        },
+        {
+          id: 7,
+          label: 'POST /menus (valid)',
+          method: 'POST',
+          buildPath: function () { return '/menus'; },
+          body: { name: 'Caramel Macchiato', category: 'Coffee', price: 28000, stock: 20 },
+          caption: 'Menambahkan menu baru melalui POST /menus dengan payload lengkap dan valid. Server memvalidasi tipe data, membuat ID baru secara otomatis, dan mengembalikan 201 Created.',
+          expectedStatus: 201,
+          assertFn: function (status, data) {
+            if (status !== 201) return 'Expected HTTP 201, got ' + status;
+            if (!data || data.success !== true || !data.data) return 'Response POST tidak valid';
+            if (!Number.isInteger(data.data.id) || data.data.id <= 5) return 'Auto-ID baru tidak valid';
+            if (data.data.name !== 'Caramel Macchiato' || data.data.price !== 28000 || data.data.stock !== 20) {
+              return 'Field menu baru tidak sesuai';
+            }
+            createdMenuId = data.data.id;
+            return null;
+          }
+        },
+        {
+          id: 8,
+          label: 'PUT /menus/:id (valid)',
+          method: 'PUT',
+          buildPath: function () { return '/menus/' + createdMenuId; },
+          body: { name: 'Caramel Macchiato Reserve', category: 'Signature Coffee', price: 32000, stock: 12 },
+          caption: 'Memperbarui menu yang baru dibuat menggunakan PUT full replacement. Seluruh field (name, category, price, stock) wajib dikirim dan divalidasi ulang.',
+          expectedStatus: 200,
+          assertFn: function (status, data) {
+            if (status !== 200) return 'Expected HTTP 200, got ' + status;
+            if (!data || data.success !== true || !data.data) return 'Response PUT tidak valid';
+            if (data.data.id !== createdMenuId || data.data.name !== 'Caramel Macchiato Reserve' || data.data.price !== 32000 || data.data.stock !== 12) {
+              return 'Hasil pembaruan PUT tidak sesuai';
+            }
+            return null;
+          }
+        },
+        {
+          id: 9,
+          label: 'POST /menus (invalid -> 400)',
+          method: 'POST',
+          buildPath: function () { return '/menus'; },
+          body: { name: '', category: 'Coffee', price: -5000, stock: 10 },
+          caption: 'Mengirim payload tidak valid (name kosong dan price negatif) ke POST /menus. Helper validateMenuPayload menolak request dengan status 400 Bad Request.',
+          expectedStatus: 400,
+          assertFn: function (status, data) {
+            if (status !== 400) return 'Expected HTTP 400, got ' + status;
+            if (!data || data.success !== false || typeof data.message !== 'string' || !data.message) {
+              return 'Response 400 tidak memiliki success:false atau message';
+            }
+            return null;
+          }
+        },
+        {
+          id: 10,
+          label: 'DELETE /:id (no auth -> 401)',
+          method: 'DELETE',
+          buildPath: function () { return '/menus/' + createdMenuId; },
+          caption: 'Mencoba menghapus menu tanpa header x-auth-token. Middleware requireAuth langsung memblokir permintaan dengan 401 Unauthorized sebelum handler route dijalankan.',
+          expectedStatus: 401,
+          assertFn: function (status, data) {
+            if (status !== 401) return 'Expected HTTP 401, got ' + status;
+            if (!data || data.success !== false || typeof data.message !== 'string' || data.message.indexOf('x-auth-token') === -1) {
+              return 'Response 401 tidak sesuai kontrak requireAuth';
+            }
+            return null;
+          }
+        },
+        {
+          id: 11,
+          label: 'DELETE /:id (auth -> 200)',
+          method: 'DELETE',
+          useAuth: true,
+          buildPath: function () { return '/menus/' + createdMenuId; },
+          caption: 'Mengirim ulang DELETE dengan header demo-only x-auth-token: [REDACTED] yang disuntikkan ke memori. Middleware requireAuth meloloskan request dan item dihapus (200 OK).',
+          expectedStatus: 200,
+          assertFn: function (status, data) {
+            if (status !== 200) return 'Expected HTTP 200, got ' + status;
+            if (!data || data.success !== true || !data.data || data.data.id !== createdMenuId) {
+              return 'Item terhapus tidak sesuai ID yang dibuat';
+            }
+            return null;
+          }
+        },
+        {
+          id: 12,
+          label: 'GET deleted id -> 404',
+          method: 'GET',
+          buildPath: function () { return '/menus/' + createdMenuId; },
+          caption: 'Memeriksa kembali ID yang sudah dihapus. Fungsi async findMenuIndexOrThrow melempar error.status = 404 yang ditangkap otomatis oleh errorHandler Express 5.',
+          expectedStatus: 404,
+          assertFn: function (status, data) {
+            if (status !== 404) return 'Expected HTTP 404, got ' + status;
+            if (!data || data.success !== false || typeof data.error !== 'string' || data.error.indexOf(String(createdMenuId)) === -1) {
+              return 'Response 404 async error tidak sesuai';
+            }
+            return null;
+          }
+        },
+        {
+          id: 13,
+          label: 'GET /files/*path -> 200',
+          method: 'GET',
+          buildPath: function () { return '/files/images/coffee/latte.jpg'; },
+          caption: 'Menguji named wildcard Express 5 (/files/*path). Server mengembalikan JSON array rawSegments dan joinedPath sebagai demonstrasi parsing path, bukan membaca byte file dari disk.',
+          expectedStatus: 200,
+          assertFn: function (status, data) {
+            if (status !== 200) return 'Expected HTTP 200, got ' + status;
+            if (!data || data.success !== true || !Array.isArray(data.rawSegments)) return 'rawSegments bukan array';
+            if (data.joinedPath !== 'images/coffee/latte.jpg' || data.rawSegments.join('/') !== 'images/coffee/latte.jpg') {
+              return 'Segmen wildcard tidak sesuai images/coffee/latte.jpg';
+            }
+            return null;
+          }
+        },
+        {
+          id: 14,
+          label: 'GET /unknown -> 404',
+          method: 'GET',
+          buildPath: function () { return '/unknown'; },
+          caption: 'Memanggil endpoint acak /unknown yang tidak cocok dengan route mana pun. Middleware notFound di akhir pipeline menangkapnya dan mengirim 404 Not Found.',
+          expectedStatus: 404,
+          assertFn: function (status, data) {
+            if (status !== 404) return 'Expected HTTP 404, got ' + status;
+            if (!data || data.success !== false || typeof data.message !== 'string' || data.message.indexOf('/unknown') === -1) {
+              return 'Response 404 global notFound tidak sesuai';
+            }
+            return null;
+          }
+        },
+        {
+          id: 15,
+          label: 'GET /menus (5 seeds end)',
+          method: 'GET',
+          buildPath: function () { return '/menus'; },
+          caption: 'Verifikasi akhir: memastikan data di memori kembali bersih dengan tepat 5 seed awal (ID 1-5) setelah siklus tambah, ubah, dan hapus selesai.',
+          expectedStatus: 200,
+          assertFn: function (status, data) {
+            if (status !== 200) return 'Expected HTTP 200, got ' + status;
+            if (!data || data.success !== true || data.total !== 5 || !Array.isArray(data.data) || data.data.length !== 5) {
+              return 'Jumlah akhir menu bukan 5 seed';
+            }
+            for (var i = 0; i < 5; i++) {
+              if (data.data[i].id !== i + 1 || data.data[i].name !== SEED_NAMES[i]) {
+                return 'Seed akhir index ' + i + ' berubah';
+              }
+            }
+            return null;
+          }
+        }
+      ];
+
+      var originDisplay = document.getElementById('originDisplay');
+      var stepProgress = document.getElementById('stepProgress');
+      var overallBadge = document.getElementById('overallBadge');
+      var scenarioListEl = document.getElementById('scenarioList');
+      var nextStepBtn = document.getElementById('nextStepBtn');
+      var resetBtn = document.getElementById('resetBtn');
+
+      var reqMethodEl = document.getElementById('reqMethod');
+      var reqPathEl = document.getElementById('reqPath');
+      var reqStepTagEl = document.getElementById('reqStepTag');
+      var reqMetaEl = document.getElementById('reqMeta');
+      var captionTitleEl = document.getElementById('captionTitle');
+      var captionTextEl = document.getElementById('captionText');
+      var httpStatusChip = document.getElementById('httpStatusChip');
+      var latencyText = document.getElementById('latencyText');
+      var assertChip = document.getElementById('assertChip');
+      var respGrid = document.getElementById('respGrid');
+      var reqBodyPane = document.getElementById('reqBodyPane');
+      var reqBodyPre = document.getElementById('reqBodyPre');
+      var respBodyPre = document.getElementById('respBodyPre');
+
+      originDisplay.textContent = 'Origin: ' + window.location.origin;
+
+      function renderSidebar() {
+        scenarioListEl.textContent = '';
+        scenarios.forEach(function (sc, idx) {
+          var row = document.createElement('div');
+          row.className = 'sc-item';
+          if (idx === currentStepIdx) row.classList.add('is-current');
+          var rec = stepRecords[idx];
+          if (rec) {
+            row.classList.add(rec.passed ? 'is-pass' : 'is-fail');
+          }
+
+          var dot = document.createElement('span');
+          dot.className = 'sc-dot';
+          var lbl = document.createElement('span');
+          lbl.className = 'sc-label';
+          lbl.textContent = sc.id + '. ' + sc.label;
+
+          row.appendChild(dot);
+          row.appendChild(lbl);
+          scenarioListEl.appendChild(row);
+        });
+      }
+
+      function setOverallBadge() {
+        if (stepRecords.length === 0) {
+          overallBadge.className = 'badge badge-idle';
+          overallBadge.textContent = 'SIAP';
+          return;
+        }
+        var anyFail = stepRecords.some(function (r) { return !r.passed; });
+        if (anyFail) {
+          overallBadge.className = 'badge badge-fail';
+          overallBadge.textContent = 'ADA GAGAL';
+        } else if (stepRecords.length === scenarios.length) {
+          overallBadge.className = 'badge badge-pass';
+          overallBadge.textContent = '15/15 PASS';
+        } else {
+          overallBadge.className = 'badge badge-pass';
+          overallBadge.textContent = stepRecords.length + '/15 PASS';
+        }
+      }
+
+      function addMetaChip(text) {
+        var span = document.createElement('span');
+        span.className = 'meta-chip';
+        span.textContent = text;
+        reqMetaEl.appendChild(span);
+      }
+
+      async function runNextScenario() {
+        if (isRunning) return;
+        var nextIdx = currentStepIdx + 1;
+        if (nextIdx >= scenarios.length) return;
+
+        isRunning = true;
+        nextStepBtn.disabled = true;
+        currentStepIdx = nextIdx;
+        var sc = scenarios[currentStepIdx];
+        var path = sc.buildPath();
+
+        renderSidebar();
+        stepProgress.textContent = 'Skenario ' + sc.id + ' / ' + scenarios.length;
+        reqStepTagEl.textContent = sc.id + ' / ' + scenarios.length;
+
+        reqMethodEl.textContent = sc.method;
+        reqMethodEl.className = 'method-pill method-' + sc.method;
+        reqPathEl.textContent = path;
+
+        reqMetaEl.textContent = '';
+        addMetaChip('Target: ' + window.location.origin + path);
+        if (sc.body) addMetaChip('Content-Type: application/json');
+        if (sc.useAuth) {
+          addMetaChip('Header: x-auth-token: [REDACTED] (demo-only)');
+        } else {
+          addMetaChip('Header: Tanpa x-auth-token');
+        }
+
+        captionTitleEl.textContent = 'Skenario ' + sc.id + ': ' + sc.label;
+        captionTextEl.textContent = sc.caption;
+
+        if (sc.body) {
+          respGrid.classList.add('has-req-body');
+          reqBodyPane.style.display = 'flex';
+          reqBodyPre.textContent = JSON.stringify(sc.body, null, 2);
+        } else {
+          respGrid.classList.remove('has-req-body');
+          reqBodyPane.style.display = 'none';
+          reqBodyPre.textContent = '';
+        }
+
+        httpStatusChip.className = 'status-chip status-idle';
+        httpStatusChip.textContent = 'HTTP: Mengirim...';
+        assertChip.className = 'assert-chip';
+        assertChip.textContent = 'Memeriksa respons...';
+        respBodyPre.textContent = 'Memanggil server Node.js...';
+
+        var headers = {};
+        var fetchOpts = { method: sc.method, headers: headers };
+
+        if (sc.body) {
+          headers['Content-Type'] = 'application/json';
+          fetchOpts.body = JSON.stringify(sc.body);
+        }
+
+        if (sc.useAuth) {
+          var tok = getActiveToken();
+          if (!tok) {
+            var missingMsg = 'Token demo tidak tersedia di memori JS ataupun input manual.';
+            httpStatusChip.className = 'status-chip status-4xx';
+            httpStatusChip.textContent = 'HTTP: DIBATALKAN';
+            assertChip.className = 'assert-chip assert-fail';
+            assertChip.textContent = 'FAIL: ' + missingMsg;
+            respBodyPre.textContent = missingMsg;
+            stepRecords.push({
+              step: sc.id,
+              method: sc.method,
+              path: path,
+              expectedStatus: sc.expectedStatus,
+              actualStatus: null,
+              passed: false,
+              error: missingMsg,
+              responseText: missingMsg
+            });
+            setOverallBadge();
+            renderSidebar();
+            isRunning = false;
+            return;
+          }
+          headers['x-auth-token'] = tok;
+        }
+
+        var t0 = performance.now();
+        var actualStatus = 0;
+        var parsedJson = null;
+        var rawText = '';
+        var assertError = null;
+
+        try {
+          var res = await window.fetch(path, fetchOpts);
+          actualStatus = res.status;
+          rawText = await res.text();
+          var elapsed = Math.round(performance.now() - t0);
+          latencyText.textContent = 'Latency: ' + elapsed + ' ms';
+
+          try {
+            parsedJson = JSON.parse(rawText);
+          } catch (parseErr) {
+            assertError = 'Respons bukan JSON valid: ' + parseErr.message;
+          }
+
+          if (!assertError) {
+            assertError = sc.assertFn(actualStatus, parsedJson);
+          }
+
+          var displayJson = parsedJson !== null
+            ? redactSensitive(JSON.stringify(parsedJson, null, 2))
+            : redactSensitive(rawText);
+
+          httpStatusChip.className = 'status-chip ' + (actualStatus >= 200 && actualStatus < 300 ? 'status-2xx' : 'status-4xx');
+          httpStatusChip.textContent = 'HTTP: ' + actualStatus + ' ' + (res.statusText || '');
+
+          if (assertError) {
+            assertChip.className = 'assert-chip assert-fail';
+            assertChip.textContent = 'ASSERTION FAIL: ' + redactSensitive(assertError);
+          } else {
+            assertChip.className = 'assert-chip assert-pass';
+            assertChip.textContent = 'ASSERTION PASS (Status ' + actualStatus + ' + Payload Valid)';
+          }
+
+          respBodyPre.textContent = displayJson;
+
+          stepRecords.push({
+            step: sc.id,
+            method: sc.method,
+            path: path,
+            expectedStatus: sc.expectedStatus,
+            actualStatus: actualStatus,
+            latencyMs: elapsed,
+            passed: !assertError,
+            error: assertError ? redactSensitive(assertError) : null,
+            requestHeaders: sc.useAuth ? { 'x-auth-token': '[REDACTED]' } : (sc.body ? { 'Content-Type': 'application/json' } : {}),
+            responseRedacted: parsedJson !== null ? JSON.parse(redactSensitive(JSON.stringify(parsedJson))) : redactSensitive(rawText)
+          });
+        } catch (netErr) {
+          var netMsg = 'Fetch error: ' + (netErr && netErr.message ? netErr.message : String(netErr));
+          httpStatusChip.className = 'status-chip status-4xx';
+          httpStatusChip.textContent = 'HTTP: NETWORK ERROR';
+          assertChip.className = 'assert-chip assert-fail';
+          assertChip.textContent = 'ASSERTION FAIL: ' + redactSensitive(netMsg);
+          respBodyPre.textContent = redactSensitive(netMsg);
+          stepRecords.push({
+            step: sc.id,
+            method: sc.method,
+            path: path,
+            expectedStatus: sc.expectedStatus,
+            actualStatus: null,
+            passed: false,
+            error: redactSensitive(netMsg),
+            responseRedacted: redactSensitive(netMsg)
+          });
+        }
+
+        setOverallBadge();
+        renderSidebar();
+
+        if (currentStepIdx + 1 < scenarios.length) {
+          nextStepBtn.textContent = 'Lanjut Skenario ' + (currentStepIdx + 2);
+          nextStepBtn.disabled = false;
+        } else {
+          nextStepBtn.textContent = '15 Skenario Selesai';
+          nextStepBtn.disabled = true;
+        }
+
+        isRunning = false;
+      }
+
+      function resetWalkthrough() {
+        if (isRunning) return;
+        currentStepIdx = -1;
+        createdMenuId = null;
+        stepRecords = [];
+        stepProgress.textContent = 'Skenario 0 / ' + scenarios.length;
+        reqStepTagEl.textContent = '0 / ' + scenarios.length;
+        reqMethodEl.textContent = 'READY';
+        reqMethodEl.className = 'method-pill';
+        reqPathEl.textContent = 'Klik "Mulai Skenario 1" untuk memanggil Express 5 API';
+        reqMetaEl.textContent = '';
+        addMetaChip('Mode: Live Same-Origin fetch()');
+        addMetaChip('Target: Server Node.js index.js');
+        addMetaChip('Auth Header: [REDACTED] (demo-only)');
+        captionTitleEl.textContent = 'Penjelasan Skenario';
+        captionTextEl.textContent = 'Walkthrough ini menjalankan 15 skenario berurutan ke server Node.js Express 5 aktif menggunakan fetch() nyata, memverifikasi kode status HTTP serta isi JSON respons, dan menyamarkan nilai token statis demo.';
+        httpStatusChip.className = 'status-chip status-idle';
+        httpStatusChip.textContent = 'HTTP: -';
+        latencyText.textContent = 'Latency: -';
+        assertChip.className = 'assert-chip';
+        assertChip.textContent = 'Menunggu eksekusi';
+        respGrid.classList.remove('has-req-body');
+        reqBodyPane.style.display = 'none';
+        respBodyPre.textContent = 'Belum ada respons. Setiap langkah akan memanggil endpoint nyata dan memeriksa isi JSON-nya.';
+        nextStepBtn.textContent = 'Mulai Skenario 1';
+        nextStepBtn.disabled = false;
+        setOverallBadge();
+        renderSidebar();
+      }
+
+      nextStepBtn.addEventListener('click', runNextScenario);
+      resetBtn.addEventListener('click', resetWalkthrough);
+
+      renderSidebar();
+    })();
+  </script>
+</body>
+</html>
