@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Panduan Midterm Coffee Shop REST API - Abel Hendrik - 20230040075</title><link rel="icon" href="data:,"><style>
+@page { size: A4; margin: 18mm 18mm 20mm; }
+* { box-sizing: border-box; }
+html { color: #111; background: #fff; }
+body { font: 11pt/1.5 Arial, Helvetica, sans-serif; margin: 0 auto; max-width: 174mm; }
+h1 { font-size: 19pt; line-height: 1.22; margin: 0 0 14pt; }
+h2 { font-size: 13.5pt; line-height: 1.3; margin: 17pt 0 8pt; border-bottom: 1px solid #999; padding-bottom: 4pt; break-after: avoid-page; }
+h3 { font-size: 11.5pt; margin: 12pt 0 5pt; break-after: avoid-page; }
+p { margin: 0 0 8pt; orphans: 3; widows: 3; }
+p.code-intro { break-after: avoid-page; }
+li { margin-bottom: 4pt; orphans: 2; widows: 2; }
+ol, ul { margin: 6pt 0 10pt; padding-left: 18pt; }
+table { border-collapse: collapse; width: 100%; margin: 8pt 0 12pt; font-size: 9.1pt; line-height: 1.4; }
+th, td { border: 1px solid #b6b6b6; padding: 5pt 6pt; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { background: #eee; font-weight: 700; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+code, pre { font-family: 'DejaVu Sans Mono', Consolas, monospace; font-size: 9pt; }
+code { overflow-wrap: anywhere; }
+pre { border: 1px solid #c9c9c9; padding: 8pt; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid; }
+pre code { font-size: inherit; }
+a { color: inherit; }
+@media screen { body { padding: 30px 20px 50px; } }
+</style></head><body><h1>Panduan Midterm Coffee Shop Menu REST API</h1>
+<p>Nama: Abel Hendrik M. P<br>
+NIM: 20230040075<br>
+Kelas: TI25I<br>
+Program studi: S1 Teknik Informatika, Universitas Nusa Putra<br>
+Mata kuliah: Pemrograman Berbasis Platform<br>
+Dosen: NUGRAHA, M.Kom</p>
+<h2>1. Tujuan dan berkas utama</h2>
+<p>Proyek menggunakan Node.js dan Express 5 untuk mengelola menu coffee shop tanpa database. Implementasi utama terdiri dari tiga berkas. Pengujian dan artefak presentasi diletakkan di folder terpisah agar fungsi berkas mudah dinilai.</p>
+<table>
+<thead>
+<tr>
+<th>Berkas</th>
+<th>Tanggung jawab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>index.js</code></td>
+<td>Membuat aplikasi, memasang parser/logger/routes/handler, dan menjalankan server</td>
+</tr>
+<tr>
+<td><code>middleware.js</code></td>
+<td>Logger, requireAuth untuk DELETE, notFound, serta errorHandler</td>
+</tr>
+<tr>
+<td><code>routes/menus.js</code></td>
+<td>Lima seed menu, validasi ID/payload, CRUD, kategori opsional, dan search</td>
+</tr>
+<tr>
+<td><code>tests/api.test.js</code></td>
+<td>Pengujian HTTP nyata memakai node:test</td>
+</tr>
+<tr>
+<td><code>coffee-shop-api-presentation.html</code></td>
+<td>Presentasi tujuh slide</td>
+</tr>
+<tr>
+<td><code>demo/</code></td>
+<td>Walkthrough fetch, recorder, MP4, dan laporan rekaman</td>
+</tr>
+</tbody>
+</table>
+<p>Path kode di panduan ini dihitung dari root repositori, bukan dari folder <code>docs/</code>.</p>
+<h2>2. Menjalankan dan memeriksa</h2>
+<pre><code class="language-bash">npm ci
+npm run check
+npm start
+</code></pre>
+<p>Gunakan Node.js 22 sesuai <code>.nvmrc</code>. <code>npm ci</code> mengikuti lockfile. <code>npm run check</code> memeriksa sintaks implementasi dan menjalankan suite HTTP pada server uji tersendiri dengan port bebas. <code>npm start</code> menyalakan server biasa pada port 3000, kecuali <code>PORT</code> diubah.</p>
+<h2>3. Model data dan validasi</h2>
+<p>Lima seed adalah Espresso Single, Americano Classic, Caffe Latte Creamy, Matcha Green Tea, dan Croissant Butter. Setiap objek memiliki <code>id</code>, <code>name</code>, <code>category</code>, <code>price</code>, dan <code>stock</code>.</p>
+<ul>
+<li><code>id</code> dibuat server dari ID terbesar ditambah satu, atau satu jika array kosong.</li>
+<li>Parameter ID harus string bilangan bulat positif yang dapat direpresentasikan sebagai safe integer. <code>3abc</code>, nol, pecahan, dan nilai di luar batas ditolak sebagai 400.</li>
+<li>Body POST/PUT harus objek JSON, bukan array atau nilai kosong.</li>
+<li><code>name</code> dan <code>category</code> harus string tidak kosong setelah trim.</li>
+<li><code>price</code> harus number finite lebih besar dari nol; string angka ditolak.</li>
+<li><code>stock</code> harus safe integer tidak negatif; stok nol sah.</li>
+<li>PUT membutuhkan seluruh empat field yang dapat diubah. Ini penggantian penuh, bukan update parsial.</li>
+<li>Penyimpanan hanya di RAM. Restart proses mengembalikan lima seed dan menghapus perubahan selama proses sebelumnya.</li>
+</ul>
+<h2>4. Pipeline di index.js</h2>
+<p class="code-intro">Urutan pemasangan adalah:</p>
+<pre><code class="language-text">express.json()
+    -&gt; logger
+    -&gt; GET /, GET /files/*path, router /menus
+    -&gt; notFound
+    -&gt; errorHandler(err, req, res, next)
+</code></pre>
+<p>Parser harus membaca JSON sebelum handler menggunakan <code>req.body</code>. Logger mencatat method dan URL. Jika URL tidak cocok dengan route apa pun, notFound mengembalikan 404. Error handler empat parameter ditempatkan terakhir agar menerima error dari parser maupun route.</p>
+<p>Karena parser dipasang sebelum logger, request yang gagal saat parsing JSON dapat langsung masuk error handler sebelum logger dijalankan. Jangan mengklaim logger selalu mencatat request yang gagal sebelum melewatinya.</p>
+<h2>5. Router dan fitur Express 5</h2>
+<h3>Pengelompokan route</h3>
+<p><code>router.route('/')</code> mengelompokkan GET dan POST pada resource. <code>router.route('/:id')</code> mengelompokkan GET detail, PUT, dan DELETE. Router dipasang oleh <code>app.use('/menus', menuRoutes)</code>.</p>
+<h3>Urutan route spesifik</h3>
+<p><code>/search</code> dan <code>/category{/:name}</code> didaftarkan sebelum <code>/:id</code>. Jika <code>/:id</code> berada lebih dulu, kata <code>search</code> dapat dianggap nilai ID dan ditolak validasi.</p>
+<h3>Parameter opsional</h3>
+<p>Sintaks <code>'/category{/:name}'</code> membuat <code>/menus/category</code> dan <code>/menus/category/Coffee</code> dapat ditangani oleh route yang sama. Tanpa parameter, seluruh data dikembalikan. Filter kategori membandingkan teks secara case-insensitive.</p>
+<h3>Wildcard bernama</h3>
+<p><code>GET /files/images/coffee/latte.jpg</code> cocok dengan <code>'/files/*path'</code>. Respons berisi <code>rawSegments</code> berupa array <code>['images', 'coffee', 'latte.jpg']</code> dan <code>joinedPath</code>. Endpoint ini tidak membaca berkas fisik.</p>
+<h3>Error async</h3>
+<p>Handler detail dan pembaruan menggunakan async. Saat item tidak ditemukan, helper melempar Error dengan status 404. Express 5 meneruskan rejected promise/throw dari handler async ke error handler. Ini tidak berarti semua exception di luar rantai request otomatis aman.</p>
+<h2>6. Demonstrasi request</h2>
+<table>
+<thead>
+<tr>
+<th>Tahap</th>
+<th>Request</th>
+<th>Yang diperiksa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identitas</td>
+<td>GET /</td>
+<td>NIM dan profil pengembang</td>
+</tr>
+<tr>
+<td>Daftar</td>
+<td>GET /menus</td>
+<td>Lima data awal</td>
+</tr>
+<tr>
+<td>Detail</td>
+<td>GET /menus/3</td>
+<td>Caffe Latte Creamy</td>
+</tr>
+<tr>
+<td>Kategori opsional</td>
+<td>GET /menus/category</td>
+<td>Semua menu</td>
+</tr>
+<tr>
+<td>Filter</td>
+<td>GET /menus/category/Coffee</td>
+<td>Tiga menu Coffee</td>
+</tr>
+<tr>
+<td>Search</td>
+<td>GET /menus/search?name=latte</td>
+<td>Menu dengan nama yang cocok</td>
+</tr>
+<tr>
+<td>Tambah</td>
+<td>POST /menus</td>
+<td>201, ID otomatis</td>
+</tr>
+<tr>
+<td>Perbarui</td>
+<td>PUT /menus/:id</td>
+<td>200, ID tetap</td>
+</tr>
+<tr>
+<td>Validasi</td>
+<td>POST dengan nama kosong</td>
+<td>400 dan success false</td>
+</tr>
+<tr>
+<td>Otorisasi</td>
+<td>DELETE tanpa header auth</td>
+<td>401, data belum dihapus</td>
+</tr>
+<tr>
+<td>Hapus</td>
+<td>DELETE dengan auth demo valid</td>
+<td>200, item dihapus</td>
+</tr>
+<tr>
+<td>Tidak ada</td>
+<td>GET ID yang telah dihapus</td>
+<td>404</td>
+</tr>
+<tr>
+<td>Wildcard</td>
+<td>GET /files/images/coffee/latte.jpg</td>
+<td>Array segmen JSON</td>
+</tr>
+<tr>
+<td>Global 404</td>
+<td>GET /unknown</td>
+<td>404</td>
+</tr>
+<tr>
+<td>Penutup</td>
+<td>GET /menus</td>
+<td>Lima seed tetap utuh</td>
+</tr>
+</tbody>
+</table>
+<p class="code-intro">Body POST/PUT menggunakan Content-Type application/json, misalnya:</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;Vanilla Latte&quot;,
+  &quot;category&quot;: &quot;Coffee&quot;,
+  &quot;price&quot;: 28000,
+  &quot;stock&quot;: 10
+}
+</code></pre>
+<p>Untuk DELETE, gunakan header <code>x-auth-token</code> sesuai konfigurasi demonstrasi di <code>middleware.js</code>. Nilai sengaja tidak dicetak dalam panduan. Pengujian membaca nilai dari sumber saat runtime. Token statis ini bukan JWT/session dan tidak layak untuk produksi.</p>
+<h2>7. Presentasi dan bukti pengujian</h2>
+<p>Presentasi: <code>coffee-shop-api-presentation.html</code>. Rekaman: <code>demo/coffee-shop-api-demo.mp4</code>. Laporan rekaman: <code>demo/api-test-results.json</code>.</p>
+<p>Video memuat interaksi Chrome dan request nyata ke server Express lokal. Recorder memeriksa status dan respons, menyamarkan token, lalu menghasilkan H.264 1280x720 tanpa narasi. Rekaman bukan screenshot Postman/Thunder Client dan bukan pengganti bukti lain jika dosen meminta format tertentu.</p>
+<p>Pages hanya menayangkan HTML dan video. Menayangkan presentasi online tidak berarti API Node telah dideploy.</p>
+<h2>8. Pertanyaan singkat untuk Q&amp;A</h2>
+<p><strong>Mengapa errorHandler memakai empat parameter?</strong><br>
+Express mengenali signature <code>(err, req, res, next)</code> sebagai middleware penanganan error.</p>
+<p><strong>Mengapa notFound harus setelah routes?</strong><br>
+Jika dipasang sebelumnya dan langsung mengirim respons, request tidak mencapai route aplikasi.</p>
+<p><strong>Mengapa PUT parsial ditolak?</strong><br>
+Kontrak implementasi adalah penggantian penuh terhadap name, category, price, dan stock.</p>
+<p><strong>Mengapa data kembali seperti semula setelah restart?</strong><br>
+Array diinisialisasi ulang di memori proses. Tidak ada database atau persistensi ke disk.</p>
+<p><strong>Apa perbedaan response 400, 401, dan 404?</strong><br>
+400 untuk input tidak valid; 401 untuk auth DELETE tidak valid; 404 untuk route atau item yang tidak ditemukan.</p>
+<p><strong>Apakah logger menjamin semua request tercatat?</strong><br>
+Tidak untuk error yang terjadi sebelum logger, misalnya JSON gagal diparse oleh parser yang dipasang lebih dahulu.</p>
+<p><strong>Apakah GitHub Pages menjalankan Express?</strong><br>
+Tidak. Slide dan rekaman bersifat statis; API dijalankan melalui Node.js secara terpisah.</p>
+<h2>9. Pemeriksaan penyerahan</h2>
+<ol>
+<li>Buka root repo dan pastikan README tampil, bukan folder duplikat bersarang.</li>
+<li>Jalankan npm ci dan npm run check.</li>
+<li>Buka presentasi dan putar video slide 6.</li>
+<li>Periksa laporan rekaman nyata, bukan hanya klaim berhasil.</li>
+<li>Jangan commit node_modules, .env, cache, .delivery, atau raw WebM.</li>
+<li>Gunakan commit deskriptif, push biasa tanpa force, dan cocokkan HEAD dengan origin/main setelah fetch.</li>
+<li>Periksa hasil build Pages dan URL live terpisah dari keberhasilan push.</li>
+</ol></body></html>

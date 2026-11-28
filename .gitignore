@@ -1,0 +1,27 @@
+# Dependencies and package-manager caches
+node_modules/
+.npm/
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Runtime logs
+*.log
+npm-debug.log*
+
+# Python/browser recording intermediates
+__pycache__/
+*.py[cod]
+demo/.recordings/
+demo/qa/
+
+# Local delivery tooling, backups, exported QA and reports
+.delivery/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

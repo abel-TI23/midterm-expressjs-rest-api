@@ -22,9 +22,10 @@ from playwright.sync_api import sync_playwright
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEMO_DIR = Path(__file__).resolve().parent
 RECORDINGS_DIR = DEMO_DIR / ".recordings"
-DEMO_HTML_PATH = DEMO_DIR / "demo.html"
-OUTPUT_MP4_PATH = DEMO_DIR / "api-demo.mp4"
-VERIFICATION_PATH = DEMO_DIR / "verification.json"
+DEMO_HTML_PATH = DEMO_DIR / "api-walkthrough.html"
+OUTPUT_MP4_PATH = DEMO_DIR / "coffee-shop-api-demo.mp4"
+POSTER_PATH = DEMO_DIR / "coffee-shop-api-demo-poster.jpg"
+VERIFICATION_PATH = DEMO_DIR / "api-test-results.json"
 CHROME_EXECUTABLE = "/usr/bin/google-chrome"
 
 INTRO_PAUSE_SEC = 4.5
@@ -274,6 +275,11 @@ def main() -> int:
 
     convert_to_mp4(recorded_webm, OUTPUT_MP4_PATH)
     video_meta = inspect_video(OUTPUT_MP4_PATH)
+    video_meta["sha256"] = sha256_file(OUTPUT_MP4_PATH)
+    subprocess.run([
+        "ffmpeg", "-v", "error", "-y", "-ss", "12", "-i", str(OUTPUT_MP4_PATH),
+        "-frames:v", "1", "-q:v", "2", str(POSTER_PATH)
+    ], check=True, capture_output=True)
 
     if video_meta.get("codec") != "h264" or video_meta.get("pixFmt") != "yuv420p":
         raise RuntimeError(f"Unexpected output video encoding: {video_meta}")
@@ -298,7 +304,9 @@ def main() -> int:
             "middleware.js": sha256_file(PROJECT_ROOT / "middleware.js"),
             "routes/menus.js": sha256_file(PROJECT_ROOT / "routes/menus.js"),
             "package.json": sha256_file(PROJECT_ROOT / "package.json"),
-            "demo/demo.html": sha256_file(DEMO_HTML_PATH),
+            "package-lock.json": sha256_file(PROJECT_ROOT / "package-lock.json"),
+            "demo/record-api-demo.py": sha256_file(Path(__file__).resolve()),
+            "demo/api-walkthrough.html": sha256_file(DEMO_HTML_PATH),
         },
         "allPassed": walkthrough_state.get("allPassed", False),
         "totalScenarios": walkthrough_state.get("totalScenarios", 0),

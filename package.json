@@ -3,9 +3,19 @@
   "version": "1.0.0",
   "description": "Midterm Project ExpressJS 5 REST API - Coffee Shop Menu",
   "main": "index.js",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abel-TI23/midterm-expressjs-rest-api.git"
+  },
   "scripts": {
     "start": "node index.js",
-    "dev": "node --watch index.js"
+    "dev": "node --watch index.js",
+    "test": "node --test tests/api.test.js",
+    "check": "node --check index.js && node --check middleware.js && node --check routes/menus.js && npm test"
   },
   "keywords": [
     "express5",
