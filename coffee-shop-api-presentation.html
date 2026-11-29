@@ -1037,7 +1037,7 @@ throw error; // tanpa try/catch</pre>
           <div class="slide-header">
             <div>
               <span class="kicker" data-edit-key="s6-kicker">Rekaman Pengujian API Langsung</span>
-              <h2 data-edit-key="s6-title">Demo Video: 15 Skenario ke Server Node.js Aktif</h2>
+              <h2 data-edit-key="s6-title">Demo Browser: 16 Skenario dengan Narasi Indonesia</h2>
             </div>
             <span class="slide-tag">06 / 07</span>
           </div>
@@ -1046,31 +1046,32 @@ throw error; // tanpa try/catch</pre>
             <div class="video-stage">
               <div class="video-frame">
                 <video id="demoVideo" controls preload="metadata" poster="./demo/coffee-shop-api-demo-poster.jpg" src="./demo/coffee-shop-api-demo.mp4">
+                  <track kind="subtitles" src="./demo/captions-id.vtt" srclang="id" label="Bahasa Indonesia">
                   Browser Anda tidak mendukung pemutaran video HTML5. Jalankan berkas ./demo/coffee-shop-api-demo.mp4 secara langsung.
                 </video>
               </div>
 
               <div style="display:flex; flex-direction:column; gap:20px;">
                 <div class="card">
-                  <h3 data-edit-key="s6-flow-title">Cakupan 15 Skenario Nyata</h3>
+                  <h3 data-edit-key="s6-flow-title">Cakupan 16 Skenario Nyata</h3>
                   <ul class="clean-list" style="font-size:20px;">
                     <li data-edit-key="s6-f1">Skenario 1-6: GET /, /menus, /:id, /category, /search</li>
-                    <li data-edit-key="s6-f2">Skenario 7-9: POST 201, PUT full payload 200, validasi gagal 400</li>
-                    <li data-edit-key="s6-f3">Skenario 10-12: DELETE tanpa token 401, dengan token [REDACTED] 200, cek 404</li>
-                    <li data-edit-key="s6-f4">Skenario 13-15: /files/*path, /unknown 404, verifikasi 5 seed akhir</li>
+                    <li data-edit-key="s6-f2">Skenario 7-10: POST 201, PUT 200, GET detail, validasi 400</li>
+                    <li data-edit-key="s6-f3">Skenario 11-13: DELETE tanpa token 401, dengan token [REDACTED] 200, cek 404</li>
+                    <li data-edit-key="s6-f4">Skenario 14-16: /files/*path, /unknown 404, verifikasi 5 seed akhir</li>
                   </ul>
                 </div>
 
                 <div class="card card-accent">
-                  <h3 data-edit-key="s6-export-title">Catatan Ekspor HTML</h3>
-                  <p style="font-size:19px;" data-edit-key="s6-export-note">Video diputar dari jalur relatif ./demo/coffee-shop-api-demo.mp4. Jika Anda mengunduh HTML presentasi ini, simpan folder demo/ di samping file HTML hasil ekspor karena video tidak ditanam di dalam file HTML.</p>
+                  <h3 data-edit-key="s6-export-title">Video dan Demo Manual</h3>
+                  <p style="font-size:19px;" data-edit-key="s6-export-note">Video memakai Console Chrome asli dan narasi sintetis Bahasa Indonesia. Buka video layar penuh agar perintah terbaca. Unduhan HTML tetap memerlukan folder demo/. Untuk mengulang manual, ikuti panduan terminal/browser.</p>
                 </div>
               </div>
             </div>
           </div>
 
           <div class="slide-footer">
-            <span>Rekaman pendukung: demo/coffee-shop-api-demo.mp4 | Demo manual: npm start + Postman/curl</span>
+            <span>Demo browser + VO Indonesia | Ulangi manual: npm start + terminal/browser</span>
             <span>Respons API Aktual | Token Disamarkan [REDACTED]</span>
           </div>
         </div>

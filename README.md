@@ -12,19 +12,28 @@
 
 API Node.js dan Express 5 ini menyediakan CRUD menu menggunakan array in-memory. Implementasi utama berada dalam `index.js`, `middleware.js`, dan `routes/menus.js`. Berkas pengujian, panduan, slide, dan video dipisahkan berdasarkan fungsinya.
 
-## 1. Mulai di sini
+## 1. Link pengumpulan dan panduan
+
+Tiga tautan publik untuk pengumpulan:
+
+1. Video demo browser dengan narasi Bahasa Indonesia: https://abel-ti23.github.io/midterm-expressjs-rest-api/demo/coffee-shop-api-demo.mp4
+2. Slide presentasi GitHub Pages: https://abel-ti23.github.io/midterm-expressjs-rest-api/
+3. Repositori sumber: https://github.com/abel-TI23/midterm-expressjs-rest-api
+
+Berkas pendukung di repositori:
 
 - [Presentasi 7 slide](coffee-shop-api-presentation.html), video ada di slide 6.
 - [Video demo API](demo/coffee-shop-api-demo.mp4).
 - [Panduan implementasi dan Q&A](docs/midterm-study-guide.md).
 - [Panduan versi PDF](docs/midterm-study-guide-abel-hendrik-20230040075.pdf).
-- [Laporan 15 skenario rekaman aktual](demo/api-test-results.json).
+- [Laporan skenario rekaman aktual](demo/api-test-results.json).
+- [Naskah narasi Bahasa Indonesia](demo/narration-id.md) dan [subtitle opsional](demo/captions-id.vtt).
 - [Panduan demo langsung manual](docs/midterm-study-guide.md#6-demo-langsung-manual).
 - [Keterangan rekaman dan batasannya](demo/README.md).
 
 Presentasi online: https://abel-ti23.github.io/midterm-expressjs-rest-api/
 
-**Perbedaan penting:** GitHub Pages hanya menyajikan slide dan rekaman MP4. Backend Express harus dijalankan menggunakan Node.js; Pages bukan server API. Rekaman tidak menggunakan respons JSON buatan dan tidak memiliki narasi audio. Pengujian otomatis dan rekaman browser bukan bukti screenshot Postman/Thunder Client.
+**Perbedaan penting:** GitHub Pages hanya menyajikan slide dan rekaman MP4. Backend Express harus dijalankan menggunakan Node.js; Pages bukan server API. Rekaman menggunakan Console DevTools Chrome asli, request ke server Express lokal, dan narasi sintetis Bahasa Indonesia. Respons tidak dibuat-buat; nilai token demo disamarkan. Narasi bukan rekaman suara mahasiswa. Pengujian otomatis dan rekaman browser tidak menggantikan demo manual.
 
 ## 2. Struktur direktori
 
@@ -54,6 +63,8 @@ midterm-20230040075-abel-hendrik/
 |   |-- README.md
 |   |-- coffee-shop-api-demo.mp4
 |   |-- coffee-shop-api-demo-poster.jpg
+|   |-- narration-id.md
+|   |-- captions-id.vtt
 |   `-- api-test-results.json
 `-- tests/
     `-- api.test.js                     # Uji HTTP nyata dengan node:test
@@ -138,13 +149,7 @@ Wildcard `/files/*path` mengembalikan metadata segmen JSON, bukan berkas dari di
 
 ## 6. Presentasi, demo langsung, dan akses pihak lain
 
-Buka `coffee-shop-api-presentation.html` di browser, atau sajikan repositori melalui server statis lokal:
-
-```bash
-python3 -m http.server 8877 --bind 127.0.0.1
-```
-
-Buka `http://127.0.0.1:8877/`. Server statis ini hanya untuk slide/video, bukan API. Video menggunakan path relatif dalam folder `demo/`; jangan memindahkan HTML hasil ekspor tanpa folder tersebut.
+Buka `coffee-shop-api-presentation.html` langsung di browser atau gunakan URL Pages di atas. Tidak perlu Python, aplikasi klien API, atau extension untuk mengikuti demo. Video menggunakan path relatif dalam folder `demo/`; jangan memindahkan HTML hasil ekspor tanpa folder tersebut. Node.js/npm dan dependency Express tetap menjadi prasyarat menjalankan server.
 
 Presentasi dan MP4 tidak menyediakan formulir CRUD. `index.html` adalah pintu masuk slide di Pages, sedangkan `index.js` adalah server Express. `npm start` tidak menyajikan HTML presentasi; `GET /` pada API membalas JSON.
 
@@ -157,11 +162,11 @@ curl -i -X POST http://localhost:3000/menus \
   -d '{"name":"Demo Dosen","category":"Coffee","price":28000,"stock":10}'
 ```
 
-Request POST benar-benar menambah objek ke memori server. Buka kembali `/menus` untuk melihat perubahan. Gunakan ID dari respons untuk PUT dan DELETE. Ikuti [panduan demo manual dan penjelasan alurnya](docs/midterm-study-guide.md#6-demo-langsung-manual) untuk header, payload, status yang diharapkan, dan langkah Postman.
+Request POST benar-benar menambah objek ke memori server. Buka kembali `/menus` untuk melihat perubahan. Gunakan ID dari respons untuk PUT dan DELETE. Ikuti [panduan demo manual dan penjelasan alurnya](docs/midterm-study-guide.md#6-demo-langsung-manual) untuk header, payload, status yang diharapkan, dan langkah terminal/browser tanpa klien API tambahan.
 
 Pihak lain dapat clone repositori dan menjalankan API pada komputer mereka sendiri. Alamat `localhost` menunjuk ke komputer yang mengaksesnya, bukan otomatis ke laptop pembuat. Untuk satu API yang dapat dipakai bersama melalui internet, backend harus di-host pada server Node.js yang dapat dijangkau publik. Backend publik dan UI CRUD belum dibuat atau dideploy dalam proyek ini. Jangan memakai token statis demo sebagai keamanan produksi.
 
-Frontend browser yang berbeda origin memerlukan konfigurasi origin/CORS yang sesuai pada backend; kode saat ini belum memasang konfigurasi tersebut. Postman/curl dapat dipakai tanpa menambahkan frontend. Jangan menganggap membuka HTML di Pages akan menyalakan server Express.
+Frontend browser yang berbeda origin memerlukan konfigurasi origin/CORS yang sesuai pada backend; kode saat ini belum memasang konfigurasi tersebut. Curl atau fetch pada Console browser dari origin API dapat dipakai tanpa menambahkan frontend. Jangan menganggap membuka HTML di Pages akan menyalakan server Express.
 
 ## 7. Commit dan push yang aman
 

@@ -1,0 +1,147 @@
+WEBVTT
+
+NOTE Cue text is split for readability within measured narration intervals.
+
+1
+00:00:00.003 --> 00:00:07.119
+Halo, perkenalkan saya Abel Hendrik M. P dengan NIM
+20230040075 dari kelas TI25I Teknik Informatika. Pada demo
+
+2
+00:00:07.119 --> 00:00:14.234
+tugas tengah semester ini, saya menguji REST API menu
+coffee shop berbasis Express 5 secara langsung melalui
+
+3
+00:00:14.234 --> 00:00:19.257
+Console Chrome DevTools pada localhost port 3000, tanpa
+aplikasi klien API tambahan.
+
+4
+00:00:20.312 --> 00:00:26.720
+Pertama, kita bersihkan Console lalu mengirim request GET
+ke endpoint root untuk memverifikasi identitas pengembang
+
+5
+00:00:26.720 --> 00:00:33.556
+berstatus HTTP 200. Kita hanya mencetak objek student agar
+dokumentasi tidak memaparkan token demo. Selanjutnya, GET
+
+6
+00:00:33.556 --> 00:00:39.110
+slash menus menampilkan lima data seed awal dalam bentuk
+tabel dengan status 200.
+
+7
+00:00:40.163 --> 00:00:46.154
+Berikutnya kita menguji pengambilan detail satu menu
+menggunakan parameter ID pada GET slash menus slash 3,
+
+8
+00:00:46.154 --> 00:00:52.145
+yang menghasilkan status 200 untuk Caffe Latte Creamy.
+Kemudian kita menguji sintaks parameter opsional Express 5
+
+9
+00:00:52.145 --> 00:00:57.761
+pada route kategori tanpa nama kategori, yang tetap
+mengembalikan seluruh lima menu dengan status 200.
+
+10
+00:00:58.813 --> 00:01:04.636
+Sekarang kita sertakan parameter kategori Coffee pada GET
+slash menus slash category slash Coffee, sehingga server
+
+11
+00:01:04.636 --> 00:01:10.460
+memfilter tepat tiga menu kopi dengan status 200. Lalu
+kita jalankan endpoint bonus pencarian berdasarkan query
+
+12
+00:01:10.460 --> 00:01:14.827
+string name sama dengan latte, dan API mengembalikan satu
+menu yang cocok.
+
+13
+00:01:15.879 --> 00:01:23.220
+Untuk operasi tulis, kita kirim POST ke slash menus berisi
+menu baru Demo Browser kategori Coffee harga 28000 dan
+
+14
+00:01:23.220 --> 00:01:29.789
+stok 10. Server membuat ID otomatis dengan status 201 yang
+disimpan ke variabel idBaru. Kemudian kita lakukan
+
+15
+00:01:29.789 --> 00:01:36.357
+pembaruan penuh empat field via PUT ke idBaru dengan stok
+menjadi 5, lalu memverifikasinya lewat GET detail.
+
+16
+00:01:50.200 --> 00:01:57.042
+Selanjutnya kita uji penanganan error validasi. Mengirim
+POST dengan objek kosong menghasilkan status 400 beserta
+
+17
+00:01:57.042 --> 00:02:04.795
+pesan validasi. Lalu kita kirim DELETE ke idBaru tanpa
+header autentikasi. Server menolak dengan status 401 dan
+
+18
+00:02:04.795 --> 00:02:11.637
+data tidak terhapus. Pesan token disamarkan menjadi
+REDACTED di Console agar rahasia tidak tampil, sedangkan
+
+19
+00:02:11.637 --> 00:02:15.286
+variabel tokenDemo sudah disuntikkan melalui CDP sebelum
+perekaman.
+
+20
+00:02:16.338 --> 00:02:22.128
+Sekarang kita kirim ulang request DELETE ke idBaru dengan
+menyertakan header x-auth-token menggunakan variabel
+
+21
+00:02:22.128 --> 00:02:28.331
+tokenDemo, dan menu berhasil dihapus dengan status 200.
+Untuk memastikan data benar-benar terhapus, kita panggil
+
+22
+00:02:28.331 --> 00:02:32.880
+GET ke idBaru lagi dan server mengembalikan status 404
+tidak ditemukan.
+
+23
+00:02:33.933 --> 00:02:40.345
+Pada bagian akhir, kita menguji named wildcard route
+Express 5 melalui GET slash files slash images slash
+
+24
+00:02:40.345 --> 00:02:47.512
+coffee slash latte dot jpg yang mengembalikan array segmen
+path dengan status 200. Lalu request ke rute tak dikenal
+
+25
+00:02:47.512 --> 00:02:53.547
+slash unknown ditangani middleware 404 global. Terakhir,
+GET slash menus memastikan lima seed awal kembali utuh.
+
+26
+00:03:01.794 --> 00:03:09.124
+Sebagai penutup, seluruh data menu disimpan di memori
+array sehingga otomatis kembali ke lima seed awal saat
+
+27
+00:03:09.124 --> 00:03:15.591
+proses Node.js dimulai ulang. Halaman GitHub Pages hanya
+menyajikan berkas statis presentasi dan video, bukan
+
+28
+00:03:15.591 --> 00:03:22.059
+menjalankan server Express. Demo ini dapat direproduksi
+manual menggunakan npm start serta Console browser atau
+
+29
+00:03:22.059 --> 00:03:23.352
+curl. Terima kasih.

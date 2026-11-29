@@ -1,34 +1,148 @@
 {
-  "generatedAt": "2026-11-28T14:39:03.259952+00:00",
+  "generatedAt": "2026-11-29T05:10:51.761414+00:00",
+  "student": {
+    "name": "Abel Hendrik M. P",
+    "nim": "20230040075",
+    "class": "TI25I / Teknik Informatika"
+  },
   "server": {
     "entry": "index.js",
-    "port": 48859,
-    "origin": "http://127.0.0.1:48859"
+    "port": 3000,
+    "origin": "http://localhost:3000"
   },
-  "authCaveat": "Header x-auth-token disamarkan [REDACTED]; autentikasi statis bersifat demo-only di middleware.js dan bukan keamanan produksi.",
+  "browserSetup": {
+    "inspectedUrl": "http://localhost:3000/menus",
+    "frontend": "Built-in Chrome DevTools inspector.html Console panel (light theme, ~19.25px zoomed)",
+    "viewport": "1600x900"
+  },
+  "authCaveat": "Header x-auth-token disamarkan [REDACTED]; tokenDemo disuntikkan ke konteks halaman melalui CDP sebelum perekaman dimulai. Autentikasi statis di middleware.js bersifat demo-only.",
+  "voiceover": {
+    "engine": "edge-tts",
+    "voice": "id-ID-ArdiNeural",
+    "rate": "+5%",
+    "backgroundMusic": false
+  },
   "sourceHashes": {
     "index.js": "207c193500215afa3bf73d514d623352c527d57ad12d84ca17923ba63eb06842",
     "middleware.js": "bbdedce19a5a85fe33c801920b5cfa29eb49b5d6b39b18ecad92414bec06d02d",
     "routes/menus.js": "2de630787de33b19416194588bd79affc5781ae4d6d28ed116bf7b1fb0824600",
-    "package.json": "37a96c39268968b635ba6e30fcd6587bb740669100c6461a9f025450b0ca49b6",
-    "package-lock.json": "a61f653f7771e12efe63c26359097b4700ef0bfc082eb715829e0fae74cd9419",
-    "demo/record-api-demo.py": "fa1b1aa81d19fe8805101215b4db035bc56fa47610e79b681bf9a9807604e887",
-    "demo/api-walkthrough.html": "820384649bd948cfd6a6d30b5290edc7bc9df24c9b01f19d8b0aea6056f5efc3"
+    "script": "1da0283acd366a93512ef84e903de59ba24e9db6e50a772e3746567a398ca60a"
   },
+  "totalScenarios": 16,
+  "passedScenarios": 16,
   "allPassed": true,
-  "totalScenarios": 15,
-  "completed": 15,
+  "seedPreserved": true,
+  "chapters": [
+    {
+      "id": "ch0",
+      "title": "Pembukaan & Pengenalan Sistem",
+      "startSec": 0.003,
+      "endSec": 20.312,
+      "audioDurationSec": 19.104,
+      "narration": "Halo, perkenalkan saya Abel Hendrik M. P dengan NIM 20230040075 dari kelas TI25I Teknik Informatika. Pada demo tugas tengah semester ini, saya menguji REST API menu coffee shop berbasis Express 5 secara langsung melalui Console Chrome DevTools pada localhost port 3000, tanpa aplikasi klien API tambahan."
+    },
+    {
+      "id": "ch1",
+      "title": "Identitas API & Daftar Menu Awal (5 Seed)",
+      "startSec": 20.312,
+      "endSec": 40.163,
+      "audioDurationSec": 18.648,
+      "narration": "Pertama, kita bersihkan Console lalu mengirim request GET ke endpoint root untuk memverifikasi identitas pengembang berstatus HTTP 200. Kita hanya mencetak objek student agar dokumentasi tidak memaparkan token demo. Selanjutnya, GET slash menus menampilkan lima data seed awal dalam bentuk tabel dengan status 200."
+    },
+    {
+      "id": "ch2a",
+      "title": "Detail Menu & Optional Parameter Kategori",
+      "startSec": 40.163,
+      "endSec": 58.813,
+      "audioDurationSec": 17.448,
+      "narration": "Berikutnya kita menguji pengambilan detail satu menu menggunakan parameter ID pada GET slash menus slash 3, yang menghasilkan status 200 untuk Caffe Latte Creamy. Kemudian kita menguji sintaks parameter opsional Express 5 pada route kategori tanpa nama kategori, yang tetap mengembalikan seluruh lima menu dengan status 200."
+    },
+    {
+      "id": "ch2b",
+      "title": "Filter Kategori Coffee & Pencarian Query String",
+      "startSec": 58.813,
+      "endSec": 75.879,
+      "audioDurationSec": 15.864,
+      "narration": "Sekarang kita sertakan parameter kategori Coffee pada GET slash menus slash category slash Coffee, sehingga server memfilter tepat tiga menu kopi dengan status 200. Lalu kita jalankan endpoint bonus pencarian berdasarkan query string name sama dengan latte, dan API mengembalikan satu menu yang cocok."
+    },
+    {
+      "id": "ch3",
+      "title": "Create (POST), Full Replace (PUT) & Verifikasi Detail",
+      "startSec": 75.879,
+      "endSec": 110.2,
+      "audioDurationSec": 20.328,
+      "narration": "Untuk operasi tulis, kita kirim POST ke slash menus berisi menu baru Demo Browser kategori Coffee harga 28000 dan stok 10. Server membuat ID otomatis dengan status 201 yang disimpan ke variabel idBaru. Kemudian kita lakukan pembaruan penuh empat field via PUT ke idBaru dengan stok menjadi 5, lalu memverifikasinya lewat GET detail."
+    },
+    {
+      "id": "ch4",
+      "title": "Validasi Input (400) & Proteksi Autentikasi DELETE (401)",
+      "startSec": 110.2,
+      "endSec": 136.338,
+      "audioDurationSec": 24.936,
+      "narration": "Selanjutnya kita uji penanganan error validasi. Mengirim POST dengan objek kosong menghasilkan status 400 beserta pesan validasi. Lalu kita kirim DELETE ke idBaru tanpa header autentikasi. Server menolak dengan status 401 dan data tidak terhapus. Pesan token disamarkan menjadi REDACTED di Console agar rahasia tidak tampil, sedangkan variabel tokenDemo sudah disuntikkan melalui CDP sebelum perekaman."
+    },
+    {
+      "id": "ch5",
+      "title": "Hapus Menu Terautentikasi (200) & Verifikasi 404",
+      "startSec": 136.338,
+      "endSec": 153.933,
+      "audioDurationSec": 16.392,
+      "narration": "Sekarang kita kirim ulang request DELETE ke idBaru dengan menyertakan header x-auth-token menggunakan variabel tokenDemo, dan menu berhasil dihapus dengan status 200. Untuk memastikan data benar-benar terhapus, kita panggil GET ke idBaru lagi dan server mengembalikan status 404 tidak ditemukan."
+    },
+    {
+      "id": "ch6",
+      "title": "Named Wildcard Express 5, 404 Global & Status Akhir",
+      "startSec": 153.933,
+      "endSec": 181.794,
+      "audioDurationSec": 19.464,
+      "narration": "Pada bagian akhir, kita menguji named wildcard route Express 5 melalui GET slash files slash images slash coffee slash latte dot jpg yang mengembalikan array segmen path dengan status 200. Lalu request ke rute tak dikenal slash unknown ditangani middleware 404 global. Terakhir, GET slash menus memastikan lima seed awal kembali utuh."
+    },
+    {
+      "id": "ch7",
+      "title": "Penutup & Catatan Reproduksibilitas",
+      "startSec": 181.794,
+      "endSec": 204.404,
+      "audioDurationSec": 21.408,
+      "narration": "Sebagai penutup, seluruh data menu disimpan di memori array sehingga otomatis kembali ke lima seed awal saat proses Node.js dimulai ulang. Halaman GitHub Pages hanya menyajikan berkas statis presentasi dan video, bukan menjalankan server Express. Demo ini dapat direproduksi manual menggunakan npm start serta Console browser atau curl. Terima kasih."
+    }
+  ],
   "steps": [
     {
       "step": 1,
+      "chapter": "ch1",
+      "name": "GET / student identity",
       "method": "GET",
       "path": "/",
       "expectedStatus": 200,
       "actualStatus": 200,
-      "latencyMs": 13,
+      "latencyMs": 41,
       "passed": true,
-      "error": null,
-      "requestHeaders": {},
+      "assertions": [
+        {
+          "check": "token literal absent from Console UI text",
+          "passed": true
+        },
+        {
+          "check": "HTTP status == 200",
+          "passed": true
+        },
+        {
+          "check": "student.name == Abel Hendrik M. P",
+          "passed": true
+        },
+        {
+          "check": "student.nim == 20230040075",
+          "passed": true
+        },
+        {
+          "check": "student.class == TI25I / Teknik Informatika",
+          "passed": true
+        },
+        {
+          "check": "documentation token omitted from Console output",
+          "passed": true
+        }
+      ],
       "responseRedacted": {
         "success": true,
         "message": "Welcome to Coffee Shop REST API",
@@ -53,14 +167,28 @@
     },
     {
       "step": 2,
+      "chapter": "ch1",
+      "name": "GET /menus initial 5 seeds",
       "method": "GET",
       "path": "/menus",
       "expectedStatus": 200,
       "actualStatus": 200,
-      "latencyMs": 22,
+      "latencyMs": 44,
       "passed": true,
-      "error": null,
-      "requestHeaders": {},
+      "assertions": [
+        {
+          "check": "token literal absent from Console UI text",
+          "passed": true
+        },
+        {
+          "check": "HTTP status == 200",
+          "passed": true
+        },
+        {
+          "check": "total == 5 and len(data) == 5",
+          "passed": true
+        }
+      ],
       "responseRedacted": {
         "success": true,
         "total": 5,
@@ -105,14 +233,28 @@
     },
     {
       "step": 3,
+      "chapter": "ch2a",
+      "name": "GET /menus/3 detail",
       "method": "GET",
       "path": "/menus/3",
       "expectedStatus": 200,
       "actualStatus": 200,
-      "latencyMs": 10,
+      "latencyMs": 26,
       "passed": true,
-      "error": null,
-      "requestHeaders": {},
+      "assertions": [
+        {
+          "check": "token literal absent from Console UI text",
+          "passed": true
+        },
+        {
+          "check": "HTTP status == 200",
+          "passed": true
+        },
+        {
+          "check": "id == 3 and name == Caffe Latte Creamy",
+          "passed": true
+        }
+      ],
       "responseRedacted": {
         "success": true,
         "data": {
@@ -126,14 +268,28 @@
     },
     {
       "step": 4,
+      "chapter": "ch2a",
+      "name": "GET /menus/category optional omitted",
       "method": "GET",
       "path": "/menus/category",
       "expectedStatus": 200,
       "actualStatus": 200,
-      "latencyMs": 15,
+      "latencyMs": 40,
       "passed": true,
-      "error": null,
-      "requestHeaders": {},
+      "assertions": [
+        {
+          "check": "token literal absent from Console UI text",
+          "passed": true
+        },
+        {
+          "check": "HTTP status == 200",
+          "passed": true
+        },
+        {
+          "check": "optional category returns 5 menus",
+          "passed": true
+        }
+      ],
       "responseRedacted": {
         "success": true,
         "message": "Menampilkan seluruh kategori (nama kategori tidak disertakan)",
@@ -178,14 +334,32 @@
     },
     {
       "step": 5,
+      "chapter": "ch2b",
+      "name": "GET /menus/category/Coffee",
       "method": "GET",
       "path": "/menus/category/Coffee",
       "expectedStatus": 200,
       "actualStatus": 200,
-      "latencyMs": 9,
+      "latencyMs": 31,
       "passed": true,
-      "error": null,
-      "requestHeaders": {},
+      "assertions": [
+        {
+          "check": "token literal absent from Console UI text",
+          "passed": true
+        },
+        {
+          "check": "HTTP status == 200",
+          "passed": true
+        },
+        {
+          "check": "category == Coffee and total == 3",
+          "passed": true
+        },
+        {
+          "check": "all returned rows have category Coffee",
+          "passed": true
+        }
+      ],
       "responseRedacted": {
         "success": true,
         "category": "Coffee",
@@ -217,14 +391,32 @@
     },
     {
       "step": 6,
+      "chapter": "ch2b",
+      "name": "GET /menus/search?name=latte",
       "method": "GET",
       "path": "/menus/search?name=latte",
       "expectedStatus": 200,
       "actualStatus": 200,
-      "latencyMs": 16,
+      "latencyMs": 33,
       "passed": true,
-      "error": null,
-      "requestHeaders": {},
+      "assertions": [
+        {
+          "check": "token literal absent from Console UI text",
+          "passed": true
+        },
+        {
+          "check": "HTTP status == 200",
+          "passed": true
+        },
+        {
+          "check": "query == latte and total == 1",
+          "passed": true
+        },
+        {
+          "check": "matched item is Caffe Latte Creamy",
+          "passed": true
+        }
+      ],
       "responseRedacted": {
         "success": true,
         "query": "latte",
@@ -242,133 +434,270 @@
     },
     {
       "step": 7,
+      "chapter": "ch3",
+      "name": "POST /menus create Demo Browser",
       "method": "POST",
       "path": "/menus",
       "expectedStatus": 201,
       "actualStatus": 201,
-      "latencyMs": 28,
+      "latencyMs": 49,
       "passed": true,
-      "error": null,
-      "requestHeaders": {
-        "Content-Type": "application/json"
-      },
+      "assertions": [
+        {
+          "check": "token literal absent from Console UI text",
+          "passed": true
+        },
+        {
+          "check": "HTTP status == 201",
+          "passed": true
+        },
+        {
+          "check": "dynamic idBaru is positive integer",
+          "passed": true
+        },
+        {
+          "check": "created item fields match Demo Browser / Coffee / 28000 / 10",
+          "passed": true
+        }
+      ],
       "responseRedacted": {
         "success": true,
         "message": "Menu baru berhasil ditambahkan",
         "data": {
           "id": 6,
-          "name": "Caramel Macchiato",
+          "name": "Demo Browser",
           "category": "Coffee",
           "price": 28000,
-          "stock": 20
+          "stock": 10
         }
       }
     },
     {
       "step": 8,
+      "chapter": "ch3",
+      "name": "PUT /menus/:id full replacement stock 5",
       "method": "PUT",
       "path": "/menus/6",
       "expectedStatus": 200,
       "actualStatus": 200,
-      "latencyMs": 12,
+      "latencyMs": 23,
       "passed": true,
-      "error": null,
-      "requestHeaders": {
-        "Content-Type": "application/json"
-      },
+      "assertions": [
+        {
+          "check": "token literal absent from Console UI text",
+          "passed": true
+        },
+        {
+          "check": "HTTP status == 200",
+          "passed": true
+        },
+        {
+          "check": "updated item preserves dynamic idBaru and sets stock == 5",
+          "passed": true
+        }
+      ],
       "responseRedacted": {
         "success": true,
         "message": "Menu berhasil diperbarui",
         "data": {
           "id": 6,
-          "name": "Caramel Macchiato Reserve",
-          "category": "Signature Coffee",
-          "price": 32000,
-          "stock": 12
+          "name": "Demo Browser",
+          "category": "Coffee",
+          "price": 28000,
+          "stock": 5
         }
       }
     },
     {
       "step": 9,
+      "chapter": "ch3",
+      "name": "GET /menus/:id verify stock 5",
+      "method": "GET",
+      "path": "/menus/6",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "latencyMs": 52,
+      "passed": true,
+      "assertions": [
+        {
+          "check": "token literal absent from Console UI text",
+          "passed": true
+        },
+        {
+          "check": "HTTP status == 200",
+          "passed": true
+        },
+        {
+          "check": "GET detail confirms idBaru and stock == 5",
+          "passed": true
+        }
+      ],
+      "responseRedacted": {
+        "success": true,
+        "data": {
+          "id": 6,
+          "name": "Demo Browser",
+          "category": "Coffee",
+          "price": 28000,
+          "stock": 5
+        }
+      }
+    },
+    {
+      "step": 10,
+      "chapter": "ch4",
+      "name": "POST /menus empty invalid payload",
       "method": "POST",
       "path": "/menus",
       "expectedStatus": 400,
       "actualStatus": 400,
-      "latencyMs": 17,
+      "latencyMs": 42,
       "passed": true,
-      "error": null,
-      "requestHeaders": {
-        "Content-Type": "application/json"
-      },
+      "assertions": [
+        {
+          "check": "token literal absent from Console UI text",
+          "passed": true
+        },
+        {
+          "check": "HTTP status == 400",
+          "passed": true
+        },
+        {
+          "check": "success == False with validation message",
+          "passed": true
+        }
+      ],
       "responseRedacted": {
         "success": false,
         "message": "Validasi gagal: Field name wajib berupa string tidak kosong"
       }
     },
     {
-      "step": 10,
+      "step": 11,
+      "chapter": "ch4",
+      "name": "DELETE /menus/:id without token (masked 401)",
       "method": "DELETE",
       "path": "/menus/6",
       "expectedStatus": 401,
       "actualStatus": 401,
-      "latencyMs": 17,
+      "latencyMs": 46,
       "passed": true,
-      "error": null,
-      "requestHeaders": {},
+      "assertions": [
+        {
+          "check": "token literal absent from Console UI text",
+          "passed": true
+        },
+        {
+          "check": "HTTP status == 401",
+          "passed": true
+        },
+        {
+          "check": "success == False",
+          "passed": true
+        },
+        {
+          "check": "Console displays [REDACTED] in masked 401 message",
+          "passed": true
+        }
+      ],
       "responseRedacted": {
         "success": false,
         "message": "Akses ditolak: Header x-auth-token tidak ada atau tidak valid (Gunakan: [REDACTED])"
       }
     },
     {
-      "step": 11,
+      "step": 12,
+      "chapter": "ch5",
+      "name": "DELETE /menus/:id with tokenDemo",
       "method": "DELETE",
       "path": "/menus/6",
       "expectedStatus": 200,
       "actualStatus": 200,
-      "latencyMs": 27,
+      "latencyMs": 33,
       "passed": true,
-      "error": null,
-      "requestHeaders": {
-        "x-auth-token": "[REDACTED]"
-      },
+      "assertions": [
+        {
+          "check": "token literal absent from Console UI text",
+          "passed": true
+        },
+        {
+          "check": "HTTP status == 200",
+          "passed": true
+        },
+        {
+          "check": "authenticated DELETE removes idBaru (proving 401 did not delete it)",
+          "passed": true
+        }
+      ],
       "responseRedacted": {
         "success": true,
         "message": "Menu berhasil dihapus dari sistem",
         "data": {
           "id": 6,
-          "name": "Caramel Macchiato Reserve",
-          "category": "Signature Coffee",
-          "price": 32000,
-          "stock": 12
+          "name": "Demo Browser",
+          "category": "Coffee",
+          "price": 28000,
+          "stock": 5
         }
       }
     },
     {
-      "step": 12,
+      "step": 13,
+      "chapter": "ch5",
+      "name": "GET /menus/:id deleted check",
       "method": "GET",
       "path": "/menus/6",
       "expectedStatus": 404,
       "actualStatus": 404,
-      "latencyMs": 16,
+      "latencyMs": 34,
       "passed": true,
-      "error": null,
-      "requestHeaders": {},
+      "assertions": [
+        {
+          "check": "token literal absent from Console UI text",
+          "passed": true
+        },
+        {
+          "check": "HTTP status == 404",
+          "passed": true
+        },
+        {
+          "check": "success == False and error mentions idBaru",
+          "passed": true
+        }
+      ],
       "responseRedacted": {
         "success": false,
         "error": "Menu dengan ID 6 tidak ditemukan"
       }
     },
     {
-      "step": 13,
+      "step": 14,
+      "chapter": "ch6",
+      "name": "GET /files/images/coffee/latte.jpg wildcard",
       "method": "GET",
       "path": "/files/images/coffee/latte.jpg",
       "expectedStatus": 200,
       "actualStatus": 200,
-      "latencyMs": 24,
+      "latencyMs": 31,
       "passed": true,
-      "error": null,
-      "requestHeaders": {},
+      "assertions": [
+        {
+          "check": "token literal absent from Console UI text",
+          "passed": true
+        },
+        {
+          "check": "HTTP status == 200",
+          "passed": true
+        },
+        {
+          "check": "rawSegments == ['images', 'coffee', 'latte.jpg']",
+          "passed": true
+        },
+        {
+          "check": "joinedPath == 'images/coffee/latte.jpg'",
+          "passed": true
+        }
+      ],
       "responseRedacted": {
         "success": true,
         "message": "Wildcard route path matching berhasil dieksekusi",
@@ -381,30 +710,62 @@
       }
     },
     {
-      "step": 14,
+      "step": 15,
+      "chapter": "ch6",
+      "name": "GET /unknown global 404",
       "method": "GET",
       "path": "/unknown",
       "expectedStatus": 404,
       "actualStatus": 404,
-      "latencyMs": 18,
+      "latencyMs": 31,
       "passed": true,
-      "error": null,
-      "requestHeaders": {},
+      "assertions": [
+        {
+          "check": "token literal absent from Console UI text",
+          "passed": true
+        },
+        {
+          "check": "HTTP status == 404",
+          "passed": true
+        },
+        {
+          "check": "success == False with endpoint not found message",
+          "passed": true
+        }
+      ],
       "responseRedacted": {
         "success": false,
         "message": "Endpoint GET /unknown tidak ditemukan pada server ini"
       }
     },
     {
-      "step": 15,
+      "step": 16,
+      "chapter": "ch6",
+      "name": "Final GET /menus 5 original seeds",
       "method": "GET",
       "path": "/menus",
       "expectedStatus": 200,
       "actualStatus": 200,
-      "latencyMs": 20,
+      "latencyMs": 72,
       "passed": true,
-      "error": null,
-      "requestHeaders": {},
+      "assertions": [
+        {
+          "check": "token literal absent from Console UI text",
+          "passed": true
+        },
+        {
+          "check": "HTTP status == 200",
+          "passed": true
+        },
+        {
+          "check": "total == 5 and len(data) == 5",
+          "passed": true
+        },
+        {
+          "check": "original 5 seed objects preserved identically",
+          "passed": true
+        }
+      ],
       "responseRedacted": {
         "success": true,
         "total": 5,
@@ -450,14 +811,28 @@
   ],
   "video": {
     "path": "demo/coffee-shop-api-demo.mp4",
-    "sizeBytes": 4879312,
-    "durationSec": 138.44,
-    "bitRate": 281959,
-    "codec": "h264",
+    "sizeBytes": 6093204,
+    "durationSec": 204.404,
+    "bitRate": 238476,
+    "videoCodec": "h264",
     "pixFmt": "yuv420p",
-    "width": 1280,
-    "height": 720,
-    "rFrameRate": "25/1",
-    "sha256": "f7e68f23465c4958df1144a3683eab366ecaa50e10d71a1189de7f0ea91124e5"
+    "width": 1600,
+    "height": 900,
+    "rFrameRate": "30/1",
+    "audioCodec": "aac",
+    "audioBitRate": 100831,
+    "audioSampleRate": 48000,
+    "audioChannels": 2,
+    "sha256": "0c1d99312b66a4ae43b0a12f71299d201364cc9b2790eef85b822e8d7d064f4e",
+    "recordingOutputPath": ".delivery/final-demo/coffee-shop-api-demo.mp4"
+  },
+  "publication": {
+    "posterPath": "demo/coffee-shop-api-demo-poster.jpg",
+    "narrationPath": "demo/narration-id.md",
+    "captionsPath": "demo/captions-id.vtt",
+    "sourceRecordingReportSha256": "9f109d7e7e0495ca0149121263db7cc8f76478424f7c907d2245bb4d1e607845",
+    "credentialRedaction": "Demo credential literals masked in saved response text; HTTP statuses and payload assertions unchanged.",
+    "captionFormatting": "Short cues distributed within measured narration intervals; word timings approximate.",
+    "subtitleCues": 29
   }
 }

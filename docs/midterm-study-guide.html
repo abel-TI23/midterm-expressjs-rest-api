@@ -107,8 +107,8 @@ npm start
 <p>Handler detail dan pembaruan menggunakan async. Saat item tidak ditemukan, helper melempar Error dengan status 404. Express 5 meneruskan rejected promise/throw dari handler async ke error handler. Ini tidak berarti semua exception di luar rantai request otomatis aman.</p>
 <h2>6. Demo langsung manual</h2>
 <h3>Apa yang sedang didemokan?</h3>
-<p class="code-intro">Proyek ini adalah backend REST API, bukan aplikasi kasir dengan antarmuka visual. API menerima request HTTP dan membalas JSON. Postman atau curl berperan sebagai klien yang dioperasikan manual. Request dan hasilnya dapat diubah saat demo; tidak perlu menyalakan recorder.</p>
-<pre><code class="language-text">Postman / curl / browser untuk GET
+<p class="code-intro">Proyek ini adalah backend REST API, bukan aplikasi kasir dengan antarmuka visual. API menerima request HTTP dan membalas JSON. Terminal atau browser berperan sebagai klien yang dioperasikan manual. Request dan hasilnya dapat diubah saat demo; tidak perlu menyalakan recorder.</p>
+<pre><code class="language-text">Terminal curl / browser DevTools fetch
     -&gt; request HTTP ke localhost:3000
     -&gt; parser JSON -&gt; logger -&gt; router dan validasi
     -&gt; baca/ubah array menus di memori
@@ -120,36 +120,16 @@ npm start
 <li>Buka folder proyek di VS Code, bukan folder induknya.</li>
 <li>Pastikan <code>node --version</code> dan <code>npm --version</code> tersedia. Jalankan <code>npm ci</code> sebelum kelas agar dependency sudah terpasang; instalasi pertama memerlukan akses registry npm.</li>
 <li>Pada terminal pertama jalankan <code>npm start</code> dan biarkan tetap menyala.</li>
-<li>Buka terminal kedua untuk curl, atau gunakan aplikasi Postman desktop/klien lokal yang dapat menjangkau localhost.</li>
+<li>Buka terminal kedua untuk curl, atau buka browser biasa beserta Console di DevTools. Tidak perlu memasang klien API atau extension.</li>
 <li>Buka <code>index.js</code>, <code>routes/menus.js</code>, dan <code>middleware.js</code> sebagai tab kode yang siap ditunjukkan.</li>
 </ol>
 <pre><code class="language-bash">npm ci
 npm start
 </code></pre>
 <p>Gunakan <code>http://localhost:3000</code> sebagai base URL. Jangan menambahkan <code>/midterm-expressjs-rest-api</code> di URL lokal. Jika port 3000 terpakai, hentikan proses milik sendiri yang diketahui atau pilih port lain melalui <code>PORT</code>; samakan semua URL request. Jangan mematikan proses yang tidak dikenal.</p>
-<h3>Langkah Postman yang dapat dijalankan satu per satu</h3>
-<ol>
-<li><strong>GET daftar.</strong> Pilih GET, masukkan <code>http://localhost:3000/menus</code>, klik Send. Status 200 dan lima menu muncul pada proses server yang baru dimulai.</li>
-<li><strong>POST tambah.</strong> Pilih POST ke URL yang sama. Pada Body pilih raw lalu JSON. Gunakan body lengkap berikut. Klik Send dan tunjukkan status 201 serta <code>data.id</code> yang dibuat server.</li>
-</ol>
-<pre><code class="language-json">{
-  &quot;name&quot;: &quot;Demo Dosen&quot;,
-  &quot;category&quot;: &quot;Coffee&quot;,
-  &quot;price&quot;: 28000,
-  &quot;stock&quot;: 10
-}
-</code></pre>
-<ol>
-<li><strong>GET bukti perubahan.</strong> Kirim GET <code>/menus</code> lagi. Jumlah menjadi enam jika sebelumnya lima. Catat ID dari respons POST; jangan menganggap ID selalu enam jika sudah ada request lain.</li>
-<li><strong>PUT ubah.</strong> Pilih PUT ke <code>/menus/ID_BARU</code>, ganti <code>ID_BARU</code> dengan ID angka yang dicatat. Gunakan empat field JSON yang sama, ubah <code>stock</code> menjadi 5. Status 200. PUT parsial ditolak karena kontrak route meminta seluruh field.</li>
-<li><strong>GET detail.</strong> Kirim GET <code>/menus/ID_BARU</code> untuk menunjukkan stok benar-benar berubah di server.</li>
-<li><strong>DELETE tanpa auth.</strong> Kirim DELETE <code>/menus/ID_BARU</code> tanpa header token. Status 401; menu belum terhapus.</li>
-<li><strong>DELETE dengan auth.</strong> Di tab Headers tambahkan key <code>x-auth-token</code>. Ambil nilai demo persis dari pembanding dalam <code>requireAuth</code> pada <code>middleware.js</code>, lalu klik Send lagi. Status 200. Nilai ini hanya contoh auth tugas, bukan kredensial produksi dan bukan JWT.</li>
-<li><strong>GET setelah hapus.</strong> Kirim GET detail yang sama. Status 404; kirim GET <code>/menus</code> untuk melihat daftar kembali ke lima menu awal.</li>
-<li><strong>Validasi.</strong> Kirim POST dengan body <code>{}</code>. Status 400 dan pesan menjelaskan field yang belum valid. Tunjukkan juga <code>/menus/category/Coffee</code>, <code>/menus/search?name=latte</code>, dan endpoint wildcard jika diminta.</li>
-</ol>
-<p>Setiap klik Send benar-benar mengirim request ke proses Express yang sedang aktif. Terminal pertama menampilkan logger method dan URL untuk request yang mencapai logger. Video tidak dipakai untuk menghasilkan respons.</p>
-<h3>Alternatif curl tanpa aplikasi tambahan</h3>
+<h3>Demo utama: terminal dengan curl</h3>
+<p>Tidak perlu aplikasi pengujian terpisah, extension browser, atau framework pengujian tambahan. Node.js/npm dan dependency Express tetap diperlukan untuk menjalankan aplikasi, bukan sebagai alat pengujian tambahan. Curl sudah tersedia di lingkungan proyek yang diperiksa. Jika komputer lain tidak menyediakan curl, gunakan browser DevTools pada bagian berikut tanpa memasang curl.</p>
+<p>Kirim perintah satu per satu, bukan menjalankan video atau recorder. Baca status HTTP yang muncul sebelum melanjutkan. POST menghasilkan ID yang dibuat server; gunakan ID dari respons tersebut pada PUT, GET detail, dan DELETE. PUT tetap membutuhkan name, category, price, dan stock. DELETE pertama sengaja tanpa token agar menunjukkan 401, lalu ulangi dengan header demo untuk mendapatkan 200.</p>
 <p class="code-intro">Jalankan pada terminal kedua (Bash/Linux). Terminal pertama tetap menjalankan server.</p>
 <pre><code class="language-bash">curl -i http://localhost:3000/menus
 
@@ -180,7 +160,62 @@ unset DEMO_TOKEN
 curl -i &quot;http://localhost:3000/menus/$MENU_ID&quot;
 curl -i http://localhost:3000/menus
 </code></pre>
-<p>Opsi <code>-i</code> menampilkan status HTTP dan header respons. Di browser biasa, mengetik URL pada address bar cocok untuk GET; untuk memilih POST/PUT/DELETE dan body gunakan klien HTTP di atas. Menggunakan API tidak mensyaratkan adanya formulir HTML.</p>
+<p>Opsi <code>-i</code> menampilkan status HTTP dan header respons. Mengetik URL pada address bar browser cocok untuk GET. Untuk POST/PUT/DELETE gunakan terminal di atas atau fetch di Console browser pada bagian berikut. Menggunakan API tidak mensyaratkan formulir HTML.</p>
+<h3>Alternatif browser biasa: GET melalui address bar</h3>
+<p class="code-intro">Setelah server aktif, buka URL berikut pada browser:</p>
+<pre><code class="language-text">http://localhost:3000/menus
+http://localhost:3000/menus/3
+http://localhost:3000/menus/category/Coffee
+http://localhost:3000/menus/search?name=latte
+</code></pre>
+<p>Browser menampilkan JSON langsung dari server. Ini bukan halaman presentasi GitHub Pages.</p>
+<h3>CRUD lengkap melalui Console browser</h3>
+<ol>
+<li>Buka <code>http://localhost:3000/menus</code> lebih dulu.</li>
+<li>Buka Developer Tools, misalnya F12, lalu pilih Console. Jangan menjalankan contoh ini dari tab GitHub Pages atau halaman lain: path relatif harus menuju origin API lokal.</li>
+<li>Ketik fungsi kecil berikut satu kali. Fungsi hanya mengirim request dan mencetak status serta JSON, bukan membuat respons palsu.</li>
+</ol>
+<pre><code class="language-js">var kirim = async (method, path, data, token) =&gt; {
+  var opsi = { method, headers: {} };
+  if (data !== undefined) {
+    opsi.headers['Content-Type'] = 'application/json';
+    opsi.body = JSON.stringify(data);
+  }
+  if (token) opsi.headers['x-auth-token'] = token;
+  var respons = await fetch(path, opsi);
+  var hasil = await respons.json();
+  console.log(respons.status, hasil);
+  return hasil;
+};
+</code></pre>
+<p class="code-intro">Jalankan contoh berikut satu per satu. Baris yang menyimpan respons POST memakai ID aktual dari server.</p>
+<pre><code class="language-js">await kirim('GET', '/menus');
+var dibuat = await kirim('POST', '/menus', {
+  name: 'Demo Browser', category: 'Coffee', price: 28000, stock: 10
+});
+await kirim('PUT', '/menus/' + dibuat.data.id, {
+  name: 'Demo Browser', category: 'Coffee', price: 28000, stock: 5
+});
+await kirim('GET', '/menus/' + dibuat.data.id);
+</code></pre>
+<p class="code-intro">Console mencetak status 200, 201, 200, dan 200. Perubahan stok dapat dilihat pada respons GET detail. Selanjutnya:</p>
+<pre><code class="language-js">// Tanpa token: 401 dan menu belum terhapus.
+await kirim('DELETE', '/menus/' + dibuat.data.id);
+
+// Isi prompt dengan nilai demo dari requireAuth di middleware.js.
+await kirim('DELETE', '/menus/' + dibuat.data.id, undefined,
+  prompt('Nilai demo x-auth-token dari middleware.js:'));
+
+// Setelah DELETE berhasil: 404, kemudian daftar lima seed.
+await kirim('GET', '/menus/' + dibuat.data.id);
+await kirim('GET', '/menus');
+</code></pre>
+<p>Status yang diharapkan berturut-turut adalah 401, 200, 404, dan 200. Jika prompt dibatalkan atau nilainya salah, DELETE tetap 401 dan langkah GET berikutnya masih menemukan menu; perbaiki input sebelum melanjutkan. HTTP 400/401/404 yang memang sedang diuji dapat muncul berwarna merah di DevTools, bukan berarti server berhenti.</p>
+<p>Tidak perlu mengubah pengaturan keamanan browser atau menonaktifkan CORS. Jika penempelan kode diblokir oleh perlindungan Console, jangan mematikan perlindungannya; gunakan terminal. Perintah dan fungsi di atas dapat diketik manual setelah dipahami.</p>
+<h3>Pengujian otomatis bawaan Node.js</h3>
+<pre><code class="language-bash">npm run check
+</code></pre>
+<p>Perintah ini memeriksa sintaks dan menjalankan pengujian HTTP memakai <code>node:test</code> serta fetch bawaan Node.js. Tidak ada framework tes, Python, extension, atau aplikasi API tambahan yang perlu dipasang. Tes otomatis terpisah dari demo manual; keduanya tidak membutuhkan recorder.</p>
 <h3>Urutan pemeriksaan tambahan</h3>
 <table>
 <thead>
@@ -279,8 +314,8 @@ curl -i http://localhost:3000/menus
 <p>Untuk DELETE, gunakan header <code>x-auth-token</code> sesuai konfigurasi demonstrasi di <code>middleware.js</code>. Nilai sengaja tidak dicetak dalam panduan. Pengujian membaca nilai dari sumber saat runtime. Token statis ini bukan JWT/session dan tidak layak untuk produksi.</p>
 <h2>7. Presentasi dan bukti pengujian</h2>
 <p>Presentasi: <code>coffee-shop-api-presentation.html</code>. Rekaman: <code>demo/coffee-shop-api-demo.mp4</code>. Laporan rekaman: <code>demo/api-test-results.json</code>.</p>
-<p>Video memuat interaksi Chrome dan request nyata ke server Express lokal. Recorder memeriksa status dan respons, menyamarkan token, lalu menghasilkan H.264 1280x720 tanpa narasi. Rekaman bukan screenshot Postman/Thunder Client dan bukan pengganti bukti lain jika dosen meminta format tertentu.</p>
-<p>Pages hanya menayangkan HTML dan video. Menayangkan presentasi online tidak berarti API Node telah dideploy. Alat perekaman dan dependency Python bukan bagian submission dan tidak diperlukan untuk demo manual. Laporan rekaman lama dipertahankan sebagai bukti historis; hash sumber recorder merujuk pada alat lokal saat rekaman dibuat.</p>
+<p>Video memuat Console DevTools Chrome asli dan request fetch nyata ke server Express lokal. Perekaman mengoperasikan langkah browser secara otomatis, memeriksa status dan respons, serta menyamarkan nilai token demo. Format MP4 menggunakan H.264 dengan audio narasi sintetis Bahasa Indonesia. Narasi bukan rekaman suara mahasiswa. Rekaman adalah bukti pengujian, bukan pengganti demo langsung atau bukti lain jika dosen meminta format tertentu.</p>
+<p>Pages hanya menayangkan HTML dan video. Menayangkan presentasi online tidak berarti API Node telah dideploy. Alat perekaman, pembuat suara, dan dependency Python bukan bagian submission dan tidak diperlukan untuk demo manual. Laporan rekaman mencatat hasil saat video final dibuat. Hash sumber recorder merujuk pada alat lokal saat perekaman; kode API utama tetap dapat dicocokkan dengan hash dalam laporan.</p>
 <h3>Bagaimana pihak lain memakai API?</h3>
 <ul>
 <li><strong>Jalankan sendiri:</strong> clone repo, <code>npm ci</code>, <code>npm start</code>, lalu request ke localhost pada komputer mereka. Data pada proses mereka terpisah dari data pada laptop pembuat.</li>
@@ -290,7 +325,7 @@ curl -i http://localhost:3000/menus
 <p><code>localhost</code> menunjuk ke komputer yang menggunakannya. Jika dosen membuka <code>localhost:3000</code> pada laptop dosen, alamat itu tidak otomatis menuju laptop mahasiswa. Pages bukan proxy ke server laptop.</p>
 <p>Jangan mengekspos API demo ke publik tanpa peninjauan keamanan. Saat ini POST/PUT tidak memakai auth, DELETE hanya memakai token statis contoh, dan data belum persisten.</p>
 <h3>Kalimat pembuka untuk dosen</h3>
-<p>"Proyek saya adalah REST API pengelolaan menu coffee shop menggunakan Express 5. Saya memakai Postman sebagai klien untuk mengirim request secara manual. Request diproses middleware dan router, data disimpan sementara di array, kemudian server mengirim JSON beserta status HTTP. Slide dan video hanya pendukung dokumentasi."</p>
+<p>"Proyek saya adalah REST API pengelolaan menu coffee shop menggunakan Express 5. Saya mengirim request manual melalui terminal atau browser, tanpa aplikasi pengujian tambahan. Request diproses middleware dan router, data disimpan sementara di array, kemudian server mengirim JSON beserta status HTTP. Slide dan video hanya pendukung dokumentasi."</p>
 <p>Jika ingin mengulang dari awal, hentikan proses milik sendiri dengan Ctrl+C pada terminal server, lalu <code>npm start</code> lagi. Semua perubahan in-memory hilang dan lima seed dimuat kembali. Setelah dependency tersedia, demo localhost tidak membutuhkan internet atau GitHub Pages.</p>
 <h2>8. Pertanyaan singkat untuk Q&amp;A</h2>
 <p><strong>Mengapa errorHandler memakai empat parameter?</strong><br>
