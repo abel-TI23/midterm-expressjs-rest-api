@@ -7,6 +7,7 @@ const { spawn } = require('node:child_process');
 const { once } = require('node:events');
 const fs = require('node:fs');
 const net = require('node:net');
+const os = require('node:os');
 const path = require('node:path');
 const { setTimeout: delay } = require('node:timers/promises');
 
@@ -29,42 +30,52 @@ async function freePort() {
 }
 
 test('Coffee Shop REST API: real HTTP regression suite', { timeout: 45000 }, async t => {
+  const testDatabaseDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'coffee-shop-api-'));
+  const testDatabasePath = path.join(testDatabaseDirectory, 'menus.sqlite');
   const source = fs.readFileSync(path.join(root, 'middleware.js'), 'utf8');
   const match = source.match(/token\s*!==\s*['"]([^'"]+)['"]/);
   assert.ok(match, 'Demo authentication configuration must be discoverable');
   const token = match[1]; // Runtime memory only; never print or save the value.
-  const port = await freePort();
-  const server = spawn(process.execPath, ['index.js'], {
-    cwd: root, env: { ...process.env, PORT: String(port) }, stdio: ['ignore', 'pipe', 'pipe']
-  });
-  let serverError;
-  let diagnostics = '';
-  server.on('error', err => { serverError = err; });
-  for (const stream of [server.stdout, server.stderr]) {
-    stream.on('data', buf => { diagnostics = (diagnostics + buf.toString()).slice(-3000); });
-  }
-  t.after(async () => {
-    if (server.exitCode === null && server.signalCode === null) {
+  let server, origin;
+  async function stop() {
+    if (server && server.exitCode === null && server.signalCode === null) {
       const stopped = once(server, 'close');
-      server.kill('SIGTERM');
+      server.kill();
       await stopped;
     }
-  });
-
-  const origin = `http://127.0.0.1:${port}`;
-  let ready = false;
-  for (let i = 0; i < 80; i++) {
-    if (serverError || server.exitCode !== null) break;
-    try {
-      const res = await fetch(origin + '/', { signal: AbortSignal.timeout(500) });
-      if (res.status === 200 && (await res.json()).student?.nim === '20230040075') {
-        ready = true;
-        break;
-      }
-    } catch { /* Retry until the bounded readiness deadline. */ }
-    await delay(100);
   }
-  assert.ok(ready, 'Server failed readiness: ' + (serverError?.message || diagnostics).split(token).join('[REDACTED]'));
+  t.after(async () => {
+    await stop();
+    fs.rmSync(testDatabaseDirectory, { recursive: true, force: true });
+  });
+  async function restart() {
+    await stop();
+    const port = await freePort();
+    server = spawn(process.execPath, ['index.js'], {
+      cwd: root, env: { ...process.env, PORT: String(port), DATABASE_PATH: testDatabasePath }, stdio: ['ignore', 'pipe', 'pipe']
+    });
+    let serverError;
+    let diagnostics = '';
+    server.on('error', err => { serverError = err; });
+    for (const stream of [server.stdout, server.stderr]) {
+      stream.on('data', buf => { diagnostics = (diagnostics + buf.toString()).slice(-3000); });
+    }
+    origin = `http://127.0.0.1:${port}`;
+    let ready = false;
+    for (let i = 0; i < 80; i++) {
+      if (serverError || server.exitCode !== null) break;
+      try {
+        const res = await fetch(origin + '/', { signal: AbortSignal.timeout(500) });
+        if (res.status === 200 && (await res.json()).student?.nim === '20230040075') {
+          ready = true;
+          break;
+        }
+      } catch { /* Retry until the bounded readiness deadline. */ }
+      await delay(100);
+    }
+    assert.ok(ready, 'Server failed readiness: ' + (serverError?.message || diagnostics).split(token).join('[REDACTED]'));
+  }
+  await restart();
 
   async function request(method, endpoint, body, headers = {}) {
     const res = await fetch(origin + endpoint, {
@@ -169,6 +180,12 @@ test('Coffee Shop REST API: real HTTP regression suite', { timeout: 45000 }, asy
     assert.equal(r.status, 200);
     assert.deepEqual(r.body.data, { id: createdId, name: 'Updated Latte', category: 'Coffee', price: 28000, stock: 0 });
   });
+  await t.test('Created and updated menu survives restart', async () => {
+    await restart();
+    const r = await request('GET', `/menus/${createdId}`);
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.body.data, { id: createdId, name: 'Updated Latte', category: 'Coffee', price: 28000, stock: 0 });
+  });
   await t.test('Partial PUT is rejected without changing stored data', async () => {
     assert.equal((await request('PUT', `/menus/${createdId}`, { stock: 10 })).status, 400);
     const r = await request('GET', `/menus/${createdId}`);
@@ -194,5 +211,13 @@ test('Coffee Shop REST API: real HTTP regression suite', { timeout: 45000 }, asy
     assert.equal(r.status, 200);
     assert.equal(r.body.total, 5);
     assert.deepEqual(r.body.data, seedMenus);
+  });
+  await t.test('Empty menu table survives restart without reseeding', async () => {
+    for (const { id } of seedMenus) {
+      const r = await request('DELETE', `/menus/${id}`, undefined, { 'x-auth-token': token });
+      assert.equal(r.status, 200);
+    }
+    await restart();
+    assert.deepEqual((await request('GET', '/menus')).body.data, []);
   });
 });

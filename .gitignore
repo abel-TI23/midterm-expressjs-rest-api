@@ -31,3 +31,7 @@ demo/qa/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local SQLite files and journals
+data/*.sqlite
+data/*.sqlite-*

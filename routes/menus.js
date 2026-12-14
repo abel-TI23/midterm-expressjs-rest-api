@@ -3,14 +3,7 @@ const express = require('express');
 const router = express.Router();
 const { requireAuth } = require('../middleware');
 
-// Database In-Memory (Array of Objects): Minimal 5 data, ID + 4 fields (number & string)
-let menus = [
-  { id: 1, name: 'Espresso Single', category: 'Coffee', price: 15000, stock: 50 },
-  { id: 2, name: 'Americano Classic', category: 'Coffee', price: 18000, stock: 45 },
-  { id: 3, name: 'Caffe Latte Creamy', category: 'Coffee', price: 22000, stock: 30 },
-  { id: 4, name: 'Matcha Green Tea', category: 'Non-Coffee', price: 24000, stock: 25 },
-  { id: 5, name: 'Croissant Butter', category: 'Pastry', price: 20000, stock: 15 }
-];
+const db = require('../database');
 
 // Helper validasi ID: hanya menerima bilangan bulat positif yang aman (safe integer)
 const parseMenuId = (rawId) => {
@@ -56,15 +49,13 @@ const validateMenuPayload = (body) => {
   };
 };
 
-// Helper mencari index menu atau melempar error 404 pada async route
-const findMenuIndexOrThrow = (id) => {
-  const index = menus.findIndex(m => m.id === id);
-  if (index === -1) {
+const requireMenu = (menu, id) => {
+  if (!menu) {
     const error = new Error(`Menu dengan ID ${id} tidak ditemukan`);
     error.status = 404;
     throw error;
   }
-  return index;
+  return menu;
 };
 
 // -------------------------------------------------------------
@@ -84,7 +75,7 @@ router.get('/search', (req, res) => {
     });
   }
   const searchTerm = name.trim();
-  const filtered = menus.filter(m => m.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  const filtered = db.searchMenus(searchTerm);
   res.json({ success: true, query: searchTerm, total: filtered.length, data: filtered });
 });
 
@@ -99,11 +90,11 @@ router.get('/category{/:name}', (req, res) => {
     return res.json({
       success: true,
       message: 'Menampilkan seluruh kategori (nama kategori tidak disertakan)',
-      data: menus
+      data: db.listMenus()
     });
   }
 
-  const filtered = menus.filter(m => m.category.toLowerCase() === categoryName.toLowerCase());
+  const filtered = db.listMenusByCategory(categoryName);
   res.json({
     success: true,
     category: categoryName,
@@ -116,6 +107,7 @@ router.get('/category{/:name}', (req, res) => {
 router.route('/')
   // GET /menus -> List semua menu
   .get((req, res) => {
+    const menus = db.listMenus();
     res.json({
       success: true,
       total: menus.length,
@@ -132,15 +124,7 @@ router.route('/')
       });
     }
 
-    // Auto-generate ID unik baru (tidak diketik manual oleh user)
-    const newId = menus.length > 0 ? Math.max(...menus.map(m => m.id)) + 1 : 1;
-
-    const newMenu = {
-      id: newId,
-      ...validation.data
-    };
-
-    menus.push(newMenu);
+    const newMenu = db.createMenu(validation.data);
     res.status(201).json({
       success: true,
       message: 'Menu baru berhasil ditambahkan',
@@ -160,8 +144,7 @@ router.route('/:id')
       });
     }
 
-    const menuIndex = findMenuIndexOrThrow(id);
-    res.json({ success: true, data: menus[menuIndex] });
+    res.json({ success: true, data: requireMenu(db.getMenuById(id), id) });
   })
   // PUT /menus/:id -> Update data menu
   .put(async (req, res) => {
@@ -173,7 +156,7 @@ router.route('/:id')
       });
     }
 
-    const menuIndex = findMenuIndexOrThrow(id);
+    requireMenu(db.getMenuById(id), id);
     const validation = validateMenuPayload(req.body);
     if (!validation.valid) {
       return res.status(400).json({
@@ -182,15 +165,11 @@ router.route('/:id')
       });
     }
 
-    menus[menuIndex] = {
-      id,
-      ...validation.data
-    };
-
+    const updated = requireMenu(db.updateMenu(id, validation.data), id);
     res.json({
       success: true,
       message: 'Menu berhasil diperbarui',
-      data: menus[menuIndex]
+      data: updated
     });
   })
   // DELETE /menus/:id -> Hapus menu (dilindungi middleware requireAuth)
@@ -203,9 +182,7 @@ router.route('/:id')
       });
     }
 
-    const menuIndex = findMenuIndexOrThrow(id);
-    const deletedItem = menus.splice(menuIndex, 1)[0];
-
+    const deletedItem = requireMenu(db.deleteMenu(id), id);
     res.json({
       success: true,
       message: 'Menu berhasil dihapus dari sistem',

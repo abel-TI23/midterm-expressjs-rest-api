@@ -674,7 +674,7 @@ ul.clean-list {
                 <div class="hero-eyebrow" data-edit-key="s1-eyebrow">ExpressJS 5.x REST API Architecture</div>
                 <h1 class="hero-title" data-edit-key="s1-title">Coffee Shop Menu REST API</h1>
                 <div class="copper-rule"></div>
-                <p class="hero-subtitle" data-edit-key="s1-subtitle">Rancang bangun layanan backend CRUD modular berbasis Node.js dan Express 5 dengan penyimpanan in-memory, validasi payload ketat, fitur routing modern, serta pipeline middleware terpusat.</p>
+                <p class="hero-subtitle" data-edit-key="s1-subtitle">Rancang bangun layanan backend CRUD modular berbasis Node.js dan Express 5 dengan penyimpanan SQLite, validasi payload ketat, fitur routing modern, serta pipeline middleware terpusat.</p>
               </div>
 
               <aside class="identity-card" aria-label="Identitas Mahasiswa">
@@ -703,13 +703,13 @@ ul.clean-list {
         </div>
       </section>
 
-      <!-- SLIDE 2: In-Memory Data Model & 5 Seed Records -->
+      <!-- SLIDE 2: SQLite Data Model & 5 Seed Records -->
       <section class="slide" data-slide="2" aria-hidden="true" inert>
         <div class="slide-inner">
           <div class="slide-header">
             <div>
               <span class="kicker" data-edit-key="s2-kicker">Model Data &amp; Seed Awal</span>
-              <h2 data-edit-key="s2-title">Struktur Data In-Memory (5 Menu Awal)</h2>
+              <h2 data-edit-key="s2-title">Struktur Data SQLite (5 Menu Awal)</h2>
             </div>
             <span class="slide-tag">02 / 07</span>
           </div>
@@ -781,11 +781,11 @@ ul.clean-list {
                 </div>
 
                 <div class="card card-accent">
-                  <h3 data-edit-key="s2-notes-title">Aturan Penyimpanan In-Memory</h3>
+                  <h3 data-edit-key="s2-notes-title">Aturan Penyimpanan SQLite</h3>
                   <ul class="clean-list">
                     <li><code class="inline">menus</code> <span data-edit-key="s2-n1">menyimpan 1 ID + 4 field (string &amp; number).</span></li>
-                    <li><code class="inline">newId</code> <span data-edit-key="s2-n2">dihitung otomatis via Math.max(...ids) + 1 (atau 1 jika kosong).</span></li>
-                    <li data-edit-key="s2-n3">Data hidup di RAM proses Node.js dan reset ke 5 seed saat server restart.</li>
+                    <li><code class="inline">id</code> <span data-edit-key="s2-n2">dibuat otomatis oleh SQLite (INTEGER PRIMARY KEY).</span></li>
+                    <li data-edit-key="s2-n3">Lima menu awal dimasukkan saat tabel pertama kali dibuat.</li>
                   </ul>
                 </div>
               </div>
@@ -794,7 +794,7 @@ ul.clean-list {
 
           <div class="slide-footer">
             <span>Sumber: routes/menus.js (baris 7-13 &amp; 136-143)</span>
-            <span>5 Data Awal | Tanpa Database Eksternal</span>
+            <span>5 Data Awal | SQLite Lokal</span>
           </div>
         </div>
       </section>
@@ -1095,8 +1095,8 @@ throw error; // tanpa try/catch</pre>
                 <h3 style="margin-top:16px;" data-edit-key="s7-lim-title">Transparansi Implementasi</h3>
                 <ul class="clean-list" style="margin-top:16px;">
                   <li>
-                    <strong>Data Reset saat Restart:</strong>
-                    <span data-edit-key="s7-l1">Array menus tersimpan di RAM tanpa database; perubahan POST/PUT/DELETE hilang saat proses Node berhenti.</span>
+                    <strong>Penyimpanan lokal</strong>
+                    <span data-edit-key="s7-l1">Perubahan tetap tersimpan di data/coffee-shop.sqlite setelah restart.</span>
                   </li>
                   <li>
                     <strong>Demo Auth Statis:</strong>

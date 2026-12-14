@@ -10,7 +10,15 @@
 | Program studi | S1 Teknik Informatika, Universitas Nusa Putra |
 | Tema | Menu coffee shop, resource `/menus` |
 
-API Node.js dan Express 5 ini menyediakan CRUD menu menggunakan array in-memory. Implementasi utama berada dalam `index.js`, `middleware.js`, dan `routes/menus.js`. Berkas pengujian, panduan, slide, dan video dipisahkan berdasarkan fungsinya.
+API Node.js dan Express 5 ini menyediakan CRUD menu menggunakan SQLite lokal. Implementasi utama berada dalam `database.js`, `index.js`, `middleware.js`, dan `routes/menus.js`. Berkas pengujian, panduan, slide, dan video dipisahkan berdasarkan fungsinya.
+
+## Sesi 9 | Connecting into databases
+
+`npm start` membuat `data/coffee-shop.sqlite` otomatis. `database.js` mengisi lima menu saat membuat tabel `menus`. Menghapus seluruh menu tetap menghasilkan tabel kosong setelah restart. File database lokal diabaikan Git. Gunakan `DATABASE_PATH=data/demo.sqlite npm start` untuk demo terpisah. Tes memakai file sementara sendiri.
+
+Untuk memeriksa persistensi, jalankan POST pada bagian 6, catat `data.id`, hentikan server dengan Ctrl+C, lalu jalankan kembali dengan path yang sama. Buka `/menus/<id>` menggunakan ID tadi. Node 22 dapat menampilkan `ExperimentalWarning` untuk SQLite.
+
+Video midterm merekam versi awal sebelum integrasi SQLite. Gunakan API lokal untuk demo sesi 9.
 
 ## 1. Link pengumpulan dan panduan
 
@@ -54,7 +62,7 @@ midterm-20230040075-abel-hendrik/
 |-- 404.html                            # Halaman fallback dan pengalihan URL slide lama
 |-- coffee-shop-api-presentation.html    # Slide presentasi utama
 |-- routes/
-|   `-- menus.js                        # Router CRUD dan 5 data awal
+|   `-- menus.js                        # Router CRUD dan validasi
 |-- docs/
 |   |-- midterm-study-guide.md
 |   |-- midterm-study-guide.html
@@ -74,7 +82,7 @@ midterm-20230040075-abel-hendrik/
 
 ## 3. Instalasi dan menjalankan API
 
-Gunakan Node.js 22 sesuai `.nvmrc` dan npm. Paket mendeklarasikan Node.js minimal 20.
+Gunakan Node.js 22 (minimal 22.13.0) sesuai `.nvmrc` dan npm. Gunakan versi 22.13.0 atau lebih baru untuk `node:sqlite`.
 
 Untuk salinan baru, jalankan dari folder induk yang belum berisi proyek dengan nama ini:
 
@@ -100,7 +108,7 @@ npm run check
 npm test
 ```
 
-`npm ci` menggunakan `package-lock.json`. Jangan menghapus lockfile untuk mengatasi error tanpa memeriksa penyebabnya. Pengujian tidak membutuhkan server yang dinyalakan manual, framework pengujian tambahan, atau database.
+`npm ci` menggunakan `package-lock.json`. Jangan menghapus lockfile untuk mengatasi error tanpa memeriksa penyebabnya. Pengujian tidak membutuhkan server yang dinyalakan manual, framework pengujian tambahan, atau server database terpisah.
 
 ## 4. Model dan validasi data
 
@@ -114,7 +122,7 @@ Lima data awal adalah Espresso Single, Americano Classic, Caffe Latte Creamy, Ma
 | `price` | Number terbatas dan lebih besar dari nol |
 | `stock` | Safe integer tidak negatif; nol diperbolehkan |
 
-POST dan PUT membutuhkan seluruh empat field selain ID. PUT mengganti keseluruhan field yang dapat diubah, bukan PATCH parsial. String angka tidak diterima sebagai number. Data berubah hanya di RAM dan kembali ke lima seed saat proses Node diulang.
+POST dan PUT membutuhkan seluruh empat field selain ID. PUT mengganti keseluruhan field yang dapat diubah, bukan PATCH parsial. String angka tidak diterima sebagai number. Perubahan disimpan di SQLite dan bertahan setelah restart.
 
 ## 5. Endpoint
 
@@ -162,7 +170,7 @@ curl -i -X POST http://localhost:3000/menus \
   -d '{"name":"Demo Dosen","category":"Coffee","price":28000,"stock":10}'
 ```
 
-Request POST benar-benar menambah objek ke memori server. Buka kembali `/menus` untuk melihat perubahan. Gunakan ID dari respons untuk PUT dan DELETE. Ikuti [panduan demo manual dan penjelasan alurnya](docs/midterm-study-guide.md#6-demo-langsung-manual) untuk header, payload, status yang diharapkan, dan langkah terminal/browser tanpa klien API tambahan.
+Request POST benar-benar menambah baris ke tabel `menus`. Buka kembali `/menus` untuk melihat perubahan. Gunakan ID dari respons untuk PUT dan DELETE. Ikuti [panduan demo manual dan penjelasan alurnya](docs/midterm-study-guide.md#6-demo-langsung-manual) untuk header, payload, status yang diharapkan, dan langkah terminal/browser tanpa klien API tambahan.
 
 Pihak lain dapat clone repositori dan menjalankan API pada komputer mereka sendiri. Alamat `localhost` menunjuk ke komputer yang mengaksesnya, bukan otomatis ke laptop pembuat. Untuk satu API yang dapat dipakai bersama melalui internet, backend harus di-host pada server Node.js yang dapat dijangkau publik. Backend publik dan UI CRUD belum dibuat atau dideploy dalam proyek ini. Jangan memakai token statis demo sebagai keamanan produksi.
 

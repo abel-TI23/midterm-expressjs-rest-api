@@ -30,7 +30,7 @@ Program studi: S1 Teknik Informatika, Universitas Nusa Putra<br>
 Mata kuliah: Pemrograman Berbasis Platform<br>
 Dosen: NUGRAHA, M.Kom</p>
 <h2>1. Tujuan dan berkas utama</h2>
-<p>Proyek menggunakan Node.js dan Express 5 untuk mengelola menu coffee shop tanpa database. Implementasi utama terdiri dari tiga berkas. Pengujian dan artefak presentasi diletakkan di folder terpisah agar fungsi berkas mudah dinilai.</p>
+<p>Proyek menggunakan Node.js dan Express 5 untuk mengelola menu coffee shop dengan SQLite. Modul database.js membuat tabel menus dan menjalankan kueri SQL. Pengujian dan artefak presentasi diletakkan di folder terpisah agar fungsi berkas mudah dinilai.</p>
 <table>
 <thead>
 <tr>
@@ -49,7 +49,7 @@ Dosen: NUGRAHA, M.Kom</p>
 </tr>
 <tr>
 <td><code>routes/menus.js</code></td>
-<td>Lima seed menu, validasi ID/payload, CRUD, kategori opsional, dan search</td>
+<td>Validasi ID/payload, CRUD, kategori opsional, dan search</td>
 </tr>
 <tr>
 <td><code>tests/api.test.js</code></td>
@@ -71,18 +71,18 @@ Dosen: NUGRAHA, M.Kom</p>
 npm run check
 npm start
 </code></pre>
-<p>Gunakan Node.js 22 sesuai <code>.nvmrc</code>. <code>npm ci</code> mengikuti lockfile. <code>npm run check</code> memeriksa sintaks implementasi dan menjalankan suite HTTP pada server uji tersendiri dengan port bebas. <code>npm start</code> menyalakan server biasa pada port 3000, kecuali <code>PORT</code> diubah.</p>
+<p>Gunakan Node.js 22 (minimal 22.13.0) sesuai <code>.nvmrc</code>. <code>npm ci</code> mengikuti lockfile. <code>npm run check</code> memeriksa sintaks implementasi dan menjalankan suite HTTP pada server uji tersendiri dengan port bebas. <code>npm start</code> menyalakan server biasa pada port 3000, kecuali <code>PORT</code> diubah.</p>
 <h2>3. Model data dan validasi</h2>
 <p>Lima seed adalah Espresso Single, Americano Classic, Caffe Latte Creamy, Matcha Green Tea, dan Croissant Butter. Setiap objek memiliki <code>id</code>, <code>name</code>, <code>category</code>, <code>price</code>, dan <code>stock</code>.</p>
 <ul>
-<li><code>id</code> dibuat server dari ID terbesar ditambah satu, atau satu jika array kosong.</li>
+<li><code>id</code> dibuat SQLite melalui INTEGER PRIMARY KEY.</li>
 <li>Parameter ID harus string bilangan bulat positif yang dapat direpresentasikan sebagai safe integer. <code>3abc</code>, nol, pecahan, dan nilai di luar batas ditolak sebagai 400.</li>
 <li>Body POST/PUT harus objek JSON, bukan array atau nilai kosong.</li>
 <li><code>name</code> dan <code>category</code> harus string tidak kosong setelah trim.</li>
 <li><code>price</code> harus number finite lebih besar dari nol; string angka ditolak.</li>
 <li><code>stock</code> harus safe integer tidak negatif; stok nol sah.</li>
 <li>PUT membutuhkan seluruh empat field yang dapat diubah. Ini penggantian penuh, bukan update parsial.</li>
-<li>Penyimpanan hanya di RAM. Restart proses mengembalikan lima seed dan menghapus perubahan selama proses sebelumnya.</li>
+<li>File data/coffee-shop.sqlite menyimpan perubahan setelah restart. Lima menu awal hanya dimasukkan saat tabel dibuat.</li>
 </ul>
 <h2>4. Pipeline di index.js</h2>
 <p class="code-intro">Urutan pemasangan adalah:</p>
@@ -111,7 +111,7 @@ npm start
 <pre><code class="language-text">Terminal curl / browser DevTools fetch
     -&gt; request HTTP ke localhost:3000
     -&gt; parser JSON -&gt; logger -&gt; router dan validasi
-    -&gt; baca/ubah array menus di memori
+    -&gt; baca/ubah tabel menus di SQLite
     -&gt; respons JSON + status HTTP
 </code></pre>
 <p><code>index.js</code> adalah program server. <code>index.html</code> adalah halaman masuk presentasi. Menjalankan <code>npm start</code> tidak menyajikan slide: <code>GET /</code> pada port API membalas JSON, sedangkan <code>GET /index.html</code> tidak mempunyai route dan membalas 404.</p>
@@ -325,8 +325,8 @@ await kirim('GET', '/menus');
 <p><code>localhost</code> menunjuk ke komputer yang menggunakannya. Jika dosen membuka <code>localhost:3000</code> pada laptop dosen, alamat itu tidak otomatis menuju laptop mahasiswa. Pages bukan proxy ke server laptop.</p>
 <p>Jangan mengekspos API demo ke publik tanpa peninjauan keamanan. Saat ini POST/PUT tidak memakai auth, DELETE hanya memakai token statis contoh, dan data belum persisten.</p>
 <h3>Kalimat pembuka untuk dosen</h3>
-<p>"Proyek saya adalah REST API pengelolaan menu coffee shop menggunakan Express 5. Saya mengirim request manual melalui terminal atau browser, tanpa aplikasi pengujian tambahan. Request diproses middleware dan router, data disimpan sementara di array, kemudian server mengirim JSON beserta status HTTP. Slide dan video hanya pendukung dokumentasi."</p>
-<p>Jika ingin mengulang dari awal, hentikan proses milik sendiri dengan Ctrl+C pada terminal server, lalu <code>npm start</code> lagi. Semua perubahan in-memory hilang dan lima seed dimuat kembali. Setelah dependency tersedia, demo localhost tidak membutuhkan internet atau GitHub Pages.</p>
+<p>"Proyek saya adalah REST API pengelolaan menu coffee shop menggunakan Express 5. Saya mengirim request manual melalui terminal atau browser, tanpa aplikasi pengujian tambahan. Request diproses middleware dan router, data disimpan dalam tabel SQLite, kemudian server mengirim JSON beserta status HTTP. Slide dan video hanya pendukung dokumentasi."</p>
+<p>Untuk membuktikan persistensi, lakukan POST dan catat ID. Hentikan server dengan Ctrl+C, jalankan npm start lagi, lalu buka /menus/ID dengan ID tadi. Untuk demo terpisah, gunakan DATABASE_PATH=data/demo.sqlite npm start sejak awal. Setelah dependency tersedia, demo localhost tidak membutuhkan internet atau GitHub Pages.</p>
 <h2>8. Pertanyaan singkat untuk Q&amp;A</h2>
 <p><strong>Mengapa errorHandler memakai empat parameter?</strong><br>
 Express mengenali signature <code>(err, req, res, next)</code> sebagai middleware penanganan error.</p>
@@ -334,8 +334,8 @@ Express mengenali signature <code>(err, req, res, next)</code> sebagai middlewar
 Jika dipasang sebelumnya dan langsung mengirim respons, request tidak mencapai route aplikasi.</p>
 <p><strong>Mengapa PUT parsial ditolak?</strong><br>
 Kontrak implementasi adalah penggantian penuh terhadap name, category, price, dan stock.</p>
-<p><strong>Mengapa data kembali seperti semula setelah restart?</strong><br>
-Array diinisialisasi ulang di memori proses. Tidak ada database atau persistensi ke disk.</p>
+<p><strong>Mengapa data tetap ada setelah restart?</strong><br>
+SQLite menulis perubahan ke disk. Saat dijalankan kembali, server membuka file yang sama.</p>
 <p><strong>Apa perbedaan response 400, 401, dan 404?</strong><br>
 400 untuk input tidak valid; 401 untuk auth DELETE tidak valid; 404 untuk route atau item yang tidak ditemukan.</p>
 <p><strong>Apakah logger menjamin semua request tercatat?</strong><br>

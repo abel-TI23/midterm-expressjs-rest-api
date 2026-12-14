@@ -9,13 +9,13 @@ Dosen: NUGRAHA, M.Kom
 
 ## 1. Tujuan dan berkas utama
 
-Proyek menggunakan Node.js dan Express 5 untuk mengelola menu coffee shop tanpa database. Implementasi utama terdiri dari tiga berkas. Pengujian dan artefak presentasi diletakkan di folder terpisah agar fungsi berkas mudah dinilai.
+Proyek menggunakan Node.js dan Express 5 untuk mengelola menu coffee shop dengan SQLite. Modul database.js membuat tabel menus dan menjalankan kueri SQL. Pengujian dan artefak presentasi diletakkan di folder terpisah agar fungsi berkas mudah dinilai.
 
 | Berkas | Tanggung jawab |
 | --- | --- |
 | `index.js` | Membuat aplikasi, memasang parser/logger/routes/handler, dan menjalankan server |
 | `middleware.js` | Logger, requireAuth untuk DELETE, notFound, serta errorHandler |
-| `routes/menus.js` | Lima seed menu, validasi ID/payload, CRUD, kategori opsional, dan search |
+| `routes/menus.js` | Validasi ID/payload, CRUD, kategori opsional, dan search |
 | `tests/api.test.js` | Pengujian HTTP nyata memakai node:test |
 | `coffee-shop-api-presentation.html` | Presentasi tujuh slide |
 | `demo/` | MP4, poster, dan laporan rekaman pendukung |
@@ -30,20 +30,20 @@ npm run check
 npm start
 ```
 
-Gunakan Node.js 22 sesuai `.nvmrc`. `npm ci` mengikuti lockfile. `npm run check` memeriksa sintaks implementasi dan menjalankan suite HTTP pada server uji tersendiri dengan port bebas. `npm start` menyalakan server biasa pada port 3000, kecuali `PORT` diubah.
+Gunakan Node.js 22 (minimal 22.13.0) sesuai `.nvmrc`. `npm ci` mengikuti lockfile. `npm run check` memeriksa sintaks implementasi dan menjalankan suite HTTP pada server uji tersendiri dengan port bebas. `npm start` menyalakan server biasa pada port 3000, kecuali `PORT` diubah.
 
 ## 3. Model data dan validasi
 
 Lima seed adalah Espresso Single, Americano Classic, Caffe Latte Creamy, Matcha Green Tea, dan Croissant Butter. Setiap objek memiliki `id`, `name`, `category`, `price`, dan `stock`.
 
-- `id` dibuat server dari ID terbesar ditambah satu, atau satu jika array kosong.
+- `id` dibuat SQLite melalui INTEGER PRIMARY KEY.
 - Parameter ID harus string bilangan bulat positif yang dapat direpresentasikan sebagai safe integer. `3abc`, nol, pecahan, dan nilai di luar batas ditolak sebagai 400.
 - Body POST/PUT harus objek JSON, bukan array atau nilai kosong.
 - `name` dan `category` harus string tidak kosong setelah trim.
 - `price` harus number finite lebih besar dari nol; string angka ditolak.
 - `stock` harus safe integer tidak negatif; stok nol sah.
 - PUT membutuhkan seluruh empat field yang dapat diubah. Ini penggantian penuh, bukan update parsial.
-- Penyimpanan hanya di RAM. Restart proses mengembalikan lima seed dan menghapus perubahan selama proses sebelumnya.
+- File data/coffee-shop.sqlite menyimpan perubahan setelah restart. Lima menu awal hanya dimasukkan saat tabel dibuat.
 
 ## 4. Pipeline di index.js
 
@@ -93,7 +93,7 @@ Proyek ini adalah backend REST API, bukan aplikasi kasir dengan antarmuka visual
 Terminal curl / browser DevTools fetch
     -> request HTTP ke localhost:3000
     -> parser JSON -> logger -> router dan validasi
-    -> baca/ubah array menus di memori
+    -> baca/ubah tabel menus di SQLite
     -> respons JSON + status HTTP
 ```
 
@@ -283,9 +283,9 @@ Jangan mengekspos API demo ke publik tanpa peninjauan keamanan. Saat ini POST/PU
 
 ### Kalimat pembuka untuk dosen
 
-"Proyek saya adalah REST API pengelolaan menu coffee shop menggunakan Express 5. Saya mengirim request manual melalui terminal atau browser, tanpa aplikasi pengujian tambahan. Request diproses middleware dan router, data disimpan sementara di array, kemudian server mengirim JSON beserta status HTTP. Slide dan video hanya pendukung dokumentasi."
+"Proyek saya adalah REST API pengelolaan menu coffee shop menggunakan Express 5. Saya mengirim request manual melalui terminal atau browser, tanpa aplikasi pengujian tambahan. Request diproses middleware dan router, data disimpan dalam tabel SQLite, kemudian server mengirim JSON beserta status HTTP. Slide dan video hanya pendukung dokumentasi."
 
-Jika ingin mengulang dari awal, hentikan proses milik sendiri dengan Ctrl+C pada terminal server, lalu `npm start` lagi. Semua perubahan in-memory hilang dan lima seed dimuat kembali. Setelah dependency tersedia, demo localhost tidak membutuhkan internet atau GitHub Pages.
+Untuk membuktikan persistensi, lakukan POST dan catat ID. Hentikan server dengan Ctrl+C, jalankan npm start lagi, lalu buka /menus/ID dengan ID tadi. Untuk demo terpisah, gunakan DATABASE_PATH=data/demo.sqlite npm start sejak awal. Setelah dependency tersedia, demo localhost tidak membutuhkan internet atau GitHub Pages.
 
 ## 8. Pertanyaan singkat untuk Q&A
 
@@ -298,8 +298,8 @@ Jika dipasang sebelumnya dan langsung mengirim respons, request tidak mencapai r
 **Mengapa PUT parsial ditolak?**<br>
 Kontrak implementasi adalah penggantian penuh terhadap name, category, price, dan stock.
 
-**Mengapa data kembali seperti semula setelah restart?**<br>
-Array diinisialisasi ulang di memori proses. Tidak ada database atau persistensi ke disk.
+**Mengapa data tetap ada setelah restart?**<br>
+SQLite menulis perubahan ke disk. Saat dijalankan kembali, server membuka file yang sama.
 
 **Apa perbedaan response 400, 401, dan 404?**<br>
 400 untuk input tidak valid; 401 untuk auth DELETE tidak valid; 404 untuk route atau item yang tidak ditemukan.
